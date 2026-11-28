@@ -105,6 +105,34 @@
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:var(--ui-column-gap);
  min-height:0;border:0;border-radius:0;box-shadow:none;
 }
+/* The pale lower edge of the hero continues through the radio and games. */
+#telecenter .ny-site .landing-content {
+ position:relative;isolation:isolate;
+ background:
+  radial-gradient(ellipse at 88% 24%,#83d8e84d,transparent 48%),
+  radial-gradient(ellipse at 7% 63%,#9fdfea60,transparent 52%),
+  linear-gradient(180deg,#e5f4f7 0%,#d3eef4 46%,#eaf7f9 83%,#e4f1f3 100%);
+}
+#telecenter .ny-site .landing-content::before {
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ top:clamp(50px,13%,260px);left:10%;width:min(76%,900px);aspect-ratio:1.35;
+ background:radial-gradient(ellipse,#ffffff78 0%,#c4f1f52e 44%,transparent 70%);
+}
+@media(prefers-reduced-motion:no-preference) {
+ #telecenter .ny-site[data-ball-motion="on"] .landing-content::before {
+  animation:landing-light-drift 17s ease-in-out infinite alternate;
+ }
+}
+@keyframes landing-light-drift {
+ from {transform:translate3d(-8%,0,0);opacity:.55}
+ to {transform:translate3d(12%,10%,0);opacity:1}
+}
+#telecenter .ny-site .landing-content :is(#tickets,#radio,#promo,#games,#ticket-count) {background:transparent}
+#telecenter #radio .ny-radio-object,#telecenter #promo .promo-tv-stage {width:min(100%,760px)}
+@media(min-width:601px) {
+ #telecenter .ny-site .receiver-rail #radio.ny-radio {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+ #telecenter .ny-site #promo.ny-promo:has(.promo-tv-stage) {grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+}
 #telecenter .ny-site #orders {background:#dff1f4;color:var(--ui-ink)}
 #telecenter .ny-site #games {background:#f8fcfd}
 #telecenter .ny-site :is(#tickets,#ticket-count) {background:#f3f9fa}
@@ -159,7 +187,7 @@
 }
 #telecenter #orders .ny-request form>:is(label:first-of-type,.ny-consent,button) {grid-column:1/-1}
 #telecenter .ny-site #tickets {
- grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"print info";
+ grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);grid-template-areas:"print info";
  padding-block:clamp(12px,1.5vw,24px) clamp(20px,2.5vw,38px);align-content:center;
 }
 #telecenter #tickets .ticket-info {grid-area:info;min-width:0;align-self:center;text-align:right}
@@ -347,7 +375,7 @@
  #telecenter #radio .ny-section-heading {text-align:right}
  #telecenter #radio .ny-section-heading p {margin-inline-start:auto}
  #telecenter #radio .ny-radio-object,#telecenter #promo .promo-tv-stage {
-  grid-area:2/1;width:78%;max-width:none;
+  grid-area:2/1;width:100%;max-width:none;
  }
  #telecenter #radio .ny-radio-object {justify-self:start}
  #telecenter #promo .promo-tv-stage {justify-self:end}
