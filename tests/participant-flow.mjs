@@ -71,16 +71,17 @@ try{
   assert.equal((await choose(q.distractors[0])).round.solved,false);
   const solved=await choose(q.title);
   assert.equal(solved.profile.gameProgress.pelsh.solved,i+1);
-  assert.equal(solved.profile.tickets.length,i===9?2:1,'All ten distinct melodies are required');
-  assert.equal((await choose(q.title)).profile.tickets.length,i===9?2:1,'Retry cannot duplicate the ticket');
+  assert.equal(solved.profile.tickets.length,1,'Completing the music game alone does not award a ticket');
+  assert.equal((await choose(q.title)).profile.tickets.length,1,'Retry cannot award a ticket before both games are complete');
   clock+=61000;
  }
+ assert.equal((await call('reward')).status,400,'Manual claim requires both games');
  for(let i=0;i<playable.yak.length;i++){
   const {round}=await play({action:'start',game:'yak'}),q=playable.yak.find(q=>q.hint===round.hint);
   let result;
   for(const letter of new Set(q.answer))result=await play({action:'letter',letter,roundId:round.id});
   assert.equal(result.profile.gameProgress.yak.solved,i+1);
-  assert.equal(result.profile.tickets.length,2);
+  assert.equal(result.profile.tickets.length,i===playable.yak.length-1?2:1,'Only completing both games awards the second ticket');
   clock+=61000;
  }
  const repeat=await call('reward');assert.equal(repeat.value.tickets.length,2);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,2,'Second ticket is idempotent');
@@ -109,5 +110,5 @@ try{
  const studioMedia=await studioRoute.GET(new Request('https://test.invalid/api/studio?media='+rec.media_id,{headers:{Authorization:'Bearer test-editor'}}));assert.equal(studioMedia.status,200);assert.equal(studioMedia.headers.get('Content-Type'),'audio/webm');assert.deepEqual(new Uint8Array(await studioMedia.arrayBuffer()),new Uint8Array([1,2,3,4]),'Editor can retrieve the private recording');
  globalThis.fetch=async()=>new Response('{}',{status:200});const retry=await studioRoute.POST(new Request('https://test.invalid/api/studio',{method:'POST',headers:{Authorization:'Bearer test-editor',Origin:'https://test.invalid','Content-Type':'application/json'},body:JSON.stringify({id:queued.value.id})}));assert.equal((await retry.json()).delivery,'sent','Editor can dispatch queued postcards');
  console.log('PASS: public text/voice, consent, idempotency, private files, postcard queue, escaped mail, delivery failures, editor dispatch and rate limit.');
- console.log('PASS: mail gate, domains, CSRF, OTP replay, sessions, profile, ticket idempotency, completion of either studio, two-ticket cap, private media, greetings, support and logout.');
+ console.log('PASS: mail gate, domains, CSRF, OTP replay, sessions, profile, ticket idempotency, completion of both studios, two-ticket cap, private media, greetings, support and logout.');
 }finally{Date.now=actualNow;globalThis.fetch=actualFetch;sql.close();await fs.rm(dir,{recursive:true,force:true});delete globalThis.__testEnv}
