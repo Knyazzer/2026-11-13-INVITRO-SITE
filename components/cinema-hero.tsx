@@ -12,7 +12,7 @@ const anchorStyle=Object.fromEntries(Object.entries(poses).flatMap(([format,pose
  return Object.entries(markers).map(([name,n])=>['--'+format+'-'+name,n*100+'%']);
 })) as CSSProperties;
 
-export default function CinemaHero({onTicket,allowFullMotion=false,title='НОВОГОДНИЙ\nТЕЛЕЦЕНТР',intro,mode='before'}:{onTicket:()=>void;allowFullMotion?:boolean;title?:string;intro?:string;mode?:string}){
+export default function CinemaHero({onTicket,ticketsVisible,allowFullMotion=false,title='НОВОГОДНИЙ\nТЕЛЕЦЕНТР',intro,mode='before'}:{onTicket:()=>void;ticketsVisible:boolean;allowFullMotion?:boolean;title?:string;intro?:string;mode?:string}){
  const animateTitle=allowFullMotion&&title.startsWith(animatedWord+'\n');
  return <section className="kv-hero set-hero solo-hero" id="home" aria-labelledby="kv-title" style={anchorStyle}>
   <div className="set-frame"><div className="set-copy"><span className="set-date"><i/>23 декабря · 12:00 МСК</span>
@@ -20,7 +20,12 @@ export default function CinemaHero({onTicket,allowFullMotion=false,title='НОВ
     {animateTitle?<><span className="hero-title-wave" aria-hidden="true">
      {Array.from(animatedWord,(letter,index)=><span key={index} style={{animationDelay:`${index*120}ms`}}>{letter}</span>)}
     </span>{title.slice(animatedWord.length)}</>:title}
-   </h1>{mode==='before'&&intro&&<p className="set-intro">{intro}</p>}<button data-ui-action="accent" className={'ny-button orange'+(mode==='before'?' ticket-cta':'')} onClick={onTicket}>{mode==='before'?'Получить билет':mode==='live'?'Смотреть эфир':'Смотреть повтор'}</button></div>
+   </h1>
+   {mode==='before'&&intro&&<p className="set-intro">{intro}</p>}
+   {mode==='before'&&ticketsVisible
+    ? <a data-ui-action="accent" className="ny-button orange" href="#tickets">Забирайте билет — получайте приз</a>
+    : <button data-ui-action="accent" className="ny-button orange" onClick={onTicket}>{mode==='before'?'Получить билет':mode==='live'?'Смотреть эфир':'Смотреть повтор'}</button>}
+  </div>
    <div className="set-art"><div className="set-tableau"><div className="set-breathe" data-hero-set="">
     <div className="solo-drum"><picture>
      <source media={allowFullMotion?'not all':'(prefers-reduced-motion: reduce)'} srcSet="/hero-v74/drum.webp"/>

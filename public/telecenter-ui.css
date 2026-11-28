@@ -302,7 +302,7 @@
  font-family:var(--iv-display);font-weight:900;font-style:italic;line-height:1.06;letter-spacing:-.025em;
 }
 #telecenter .ny-site .set-copy {container-type:inline-size}
-#telecenter #home #kv-title,#telecenter .ny-site .set-copy>h1 {font-size:clamp(21px,10.2cqi,86px);line-height:1.04}
+#telecenter #home #kv-title,#telecenter .ny-site .set-copy>h1 {font-size:clamp(25px,12.5cqi,105px);line-height:1.02}
 #telecenter #home .hero-title-wave {white-space:nowrap}
 @media(prefers-reduced-motion:no-preference) {
  #telecenter #home .hero-title-wave>span {
