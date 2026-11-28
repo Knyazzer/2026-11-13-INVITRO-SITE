@@ -79,13 +79,14 @@
  display:block;width:clamp(84px,9vw,138px);height:auto;margin:4px;flex:none;
 }
 #telecenter .ny-site:not(.without-hero) .ny-header .brand-wordmark {filter:brightness(0) invert(1)}
-@media(max-width:420px) {
+@media(max-width:520px) {
  #telecenter .ny-site:has(.solo-hero) {--kv-header:76px}
  #telecenter .ny-site .ny-header {height:76px;flex-wrap:wrap;align-content:center;gap:0}
  #telecenter .ny-site .ny-header nav {flex-basis:100%;justify-content:space-between;gap:4px}
+ #telecenter .ny-site .ny-header nav :is(a,button) {padding-inline:0}
 }
 #telecenter .ny-header nav {align-items:center;gap:clamp(12px,2vw,32px)}
-#telecenter .ny-header nav a {display:inline-flex;align-items:center;min-height:var(--ui-control);font:650 .9375rem/1.2 var(--ui-font)}
+#telecenter .ny-header nav :is(a,button) {display:inline-flex;align-items:center;min-height:var(--ui-control);font:650 clamp(.96875rem,1.35vw,1.0625rem)/1.2 var(--ui-font)}
 #telecenter .solo-hero .set-art,#telecenter #radio .ny-radio-object,#telecenter #promo .ny-promo-head {justify-self:end}
 #telecenter #radio .ny-section-heading,#telecenter #promo .promo-tv-stage {justify-self:start}
 #telecenter .ny-site .receiver-controls,#telecenter .ny-site .promo-tv-controls {
@@ -272,7 +273,6 @@
 }
 @media(max-width:650px) {
  #telecenter {--ui-control:44px;--ui-gap:6px;--ui-gutter:clamp(16px,5vw,28px);--ui-column-gap:clamp(10px,3vw,18px);--ui-panel-radius:20px}
- #telecenter .ny-header nav {display:none}
  #telecenter #games .studio-heading {align-items:stretch}
  #telecenter #games .studio-cards {grid-template-columns:minmax(0,1fr);gap:12px}
  #telecenter #games .studio-card {display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
@@ -294,7 +294,7 @@
  #telecenter .ny-site .ny-dock>[data-ui-action] {
   width:100%;flex-direction:column;justify-content:center;gap:2px;padding:2px 6px;
  }
- #telecenter .ny-site .ny-dock>button span {font:650 .75rem/1.1 var(--ui-font)}
+ #telecenter .ny-site .ny-dock>[data-ui-action] span {font:650 .75rem/1.1 var(--ui-font)}
  #telecenter .ny-site .ny-dock .ui-short-label {display:block}
  #telecenter .ny-site .ny-dock .ui-full-label {display:none}
  #telecenter .ny-footer .footer-contacts [data-ui-action] {font-size:.875rem;padding-inline:10px}
