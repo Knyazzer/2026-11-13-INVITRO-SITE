@@ -20,7 +20,7 @@ export default function CinemaHero({onTicket,allowFullMotion=false,title='НОВ
     {animateTitle?<><span className="hero-title-wave" aria-hidden="true">
      {Array.from(animatedWord,(letter,index)=><span key={index} style={{animationDelay:`${index*120}ms`}}>{letter}</span>)}
     </span>{title.slice(animatedWord.length)}</>:title}
-   </h1>{mode==='before'&&intro&&<p className="set-intro">{intro}</p>}<button data-ui-action="accent" className="ny-button orange" onClick={onTicket}>{mode==='before'?'Получить билет':mode==='live'?'Смотреть эфир':'Смотреть повтор'}</button></div>
+   </h1>{mode==='before'&&intro&&<p className="set-intro">{intro}</p>}<button data-ui-action="accent" className={'ny-button orange'+(mode==='before'?' ticket-cta':'')} onClick={onTicket}>{mode==='before'?'Получить билет':mode==='live'?'Смотреть эфир':'Смотреть повтор'}</button></div>
    <div className="set-art"><div className="set-tableau"><div className="set-breathe" data-hero-set="">
     <div className="solo-drum"><picture>
      <source media={allowFullMotion?'not all':'(prefers-reduced-motion: reduce)'} srcSet="/hero-v74/drum.webp"/>

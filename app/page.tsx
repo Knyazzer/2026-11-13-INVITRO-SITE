@@ -96,18 +96,11 @@ return <div className={'ny-site '+(!scene.blocks.hero?'without-hero':'')} data-b
 <header className="ny-header"><a href="#home" className="ny-brand" aria-label="Новогодний телецентр INVITRO"><img src="/favicon.svg" width="48" height="44" alt=""/><b>INVITRO</b></a><nav aria-label="Разделы телецентра"><button type="button" onClick={()=>setPanel('account')}>Мой билет</button>{scene.blocks.promo&&<a href="#promo">Эфир</a>}{scene.blocks.radio&&mode!=='live'&&<a href="#radio">Радио</a>}{scene.blocks.games&&<a href="#games">Зимние игры</a>}</nav></header>
 <SnowLayer/><main>{scene.blocks.hero&&<CinemaHero allowFullMotion={ballMotion} title={scene.title} intro={scene.intro} mode={mode} onTicket={()=>mode==='before'?setPanel('account'):document.getElementById('promo')?.scrollIntoView({behavior:'smooth'})}/>}
 {scene.blocks.tickets&&<section className="ny-section ny-ticket-section" id="tickets" aria-labelledby="ticket-title">
-  <div className="ny-counter ticket-count">
-    <RegistrationCounter count={stats?.registeredTickets??null} ticketDisplay/>
-    <div className="ticket-count-status">{stats
-      ? <><span>{stats.registeredParticipants?.toLocaleString('ru-RU')??'—'} сотрудников · {stats.registeredTickets.toLocaleString('ru-RU')} билетов</span><span>{stats.registrationOpen?'Регистрация открыта':'Регистрация пока закрыта'}</span></>
-      : <span>Подключаем счётчик…</span>}
-    </div>
-  </div>
   <div className="ticket-info">
     <h2 id="ticket-title">ВАШ БИЛЕТ</h2>
     {scene.ticketText&&<p style={{whiteSpace:'pre-line'}}>{scene.ticketText}</p>}
     <div className="ticket-actions">
-      <button data-ui-action="accent" className="ny-button" onClick={()=>setPanel('account')}>{profile?'Открыть мой билет':'Получить билет'} <Ticket size={18}/></button>
+      <button data-ui-action="accent" className={'ny-button'+(!profile?' ticket-cta':'')} onClick={()=>setPanel('account')}>{profile?'Открыть мой билет':'Получить билет'} <Ticket size={18}/></button>
       <details><summary data-ui-action="disclosure">Как выберут победителя?</summary><p>У каждого билета одинаковый шанс на выигрыш. В отдельной рубрике прямого эфира ведущий и один из топ-менеджеров ИНВИТРО вместе определят выигрышный номер.</p></details>
     </div>
   </div>
@@ -132,6 +125,15 @@ return <div className={'ny-site '+(!scene.blocks.hero?'without-hero':'')} data-b
 {scene.blocks.winners&&<Winners config={config}/>}
 {scene.blocks.games&&<InlineGames title={scene.gamesTitle} profile={profile} onProfile={setProfile} onAudio={focusAudio}/>}
 
+{scene.blocks.tickets&&<section id="ticket-count" className="ny-section" aria-label="Счётчик билетов">
+  <div className="ny-counter ticket-count">
+    <RegistrationCounter count={stats?.registeredTickets??null} ticketDisplay/>
+    <div className="ticket-count-status">{stats
+      ? <><span>{stats.registeredParticipants?.toLocaleString('ru-RU')??'—'} сотрудников · {stats.registeredTickets.toLocaleString('ru-RU')} билетов</span><span>{stats.registrationOpen?'Регистрация открыта':'Регистрация пока закрыта'}</span></>
+      : <span>Подключаем счётчик…</span>}
+    </div>
+  </div>
+</section>}
 <footer id="contacts" className="ny-footer"><b>INVITRO</b><span>НОВОГОДНИЙ ТЕЛЕЦЕНТР<br/>23 декабря · 12:00 МСК</span><div className="footer-contacts"><button data-ui-action="secondary" onClick={()=>setPanel('support')}>Техническая поддержка</button><button data-ui-action="secondary" onClick={()=>setPanel('organizers')}>Команда организаторов</button><a data-ui-action="secondary" href="#home">Наверх</a></div></footer></main>
 <aside ref={dock} className="ny-dock" aria-label="Управление эфиром">{mode!=='live'&&scene.blocks.radio&&<button data-ui-action="solid" onClick={()=>void toggleRadio()} aria-label={playing?'Остановить радио':radioBlocked?'Включить звук радио':'Включить радио'}>{playing?<Square size={19}/>:<Play size={19}/>}<span className="ui-full-label">{radioConnecting?'Настройка':playing?'Стоп':radioBlocked?'Включить звук':'Радио'}</span><span className="ui-short-label" aria-hidden="true">{playing?'Стоп':radioBlocked?'Звук':'Радио'}</span></button>}{mode==='live'&&<button data-ui-action="secondary" onClick={()=>document.getElementById('promo')?.scrollIntoView({behavior:'smooth'})}><Play size={19}/><span>Смотреть эфир</span></button>}{(playing||radioConnecting)&&scene.blocks.radio&&mode!=='live'&&<div className="ny-dock-track"><img src="/favicon.svg" alt=""/><span>ИНВИТРО FM<small>{radioConnecting?'Подключение…':'В эфире'}</small></span></div>}<button data-ui-action="secondary" aria-label="Передать привет" onClick={()=>setPanel('greeting')}><Mail size={19}/><span className="ui-full-label">Передать привет</span><span className="ui-short-label" aria-hidden="true">Привет</span></button>{scene.blocks.orders&&<button data-ui-action="secondary" aria-label="Заказать песню" onClick={toOrders}><Music2 size={19}/><span className="ui-full-label">Заказать песню</span><span className="ui-short-label" aria-hidden="true">Песня</span></button>}<button data-ui-action="secondary" aria-label="Мой билет" onClick={()=>setPanel('account')}><Ticket size={19}/><span className="ui-full-label">Мой билет</span><span className="ui-short-label" aria-hidden="true">Билет</span></button><button data-ui-action="secondary" type="button" className="ball-switch" disabled={!motionReady} onClick={toggleBallMotion} aria-label="Объёмные эффекты шара" aria-pressed={ballMotion} aria-controls="ball-journey" title={ballMotion?'Уменьшить эффекты движения':'Включить объёмные эффекты'}><span className="switch-glyph" aria-hidden="true"><Box size={20}/></span><span>3D</span></button></aside>
 {notice&&<div className="ny-notice" role="status">{notice}<button data-ui-action="icon" aria-label="Закрыть уведомление" onClick={()=>setNotice('')}>×</button></div>}
