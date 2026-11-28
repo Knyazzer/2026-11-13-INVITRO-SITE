@@ -75,10 +75,14 @@
  --stage-width:calc(100% - var(--kv-left) - var(--kv-right));--lane-gap:var(--ui-column-gap);
 }
 #telecenter .ny-header {padding-inline:var(--kv-left) var(--kv-right)}
-#telecenter .ny-site :is(.ny-brand,.ny-footer)>b {
- font:italic 700 clamp(20px,2vw,29px)/1 var(--iv-body);
- letter-spacing:0;
- font-kerning:normal;
+#telecenter .ny-site :is(.ny-brand,.ny-footer)>.brand-wordmark {
+ display:block;width:clamp(84px,9vw,138px);height:auto;margin:4px;flex:none;
+}
+#telecenter .ny-site:not(.without-hero) .ny-header .brand-wordmark {filter:brightness(0) invert(1)}
+@media(max-width:420px) {
+ #telecenter .ny-site:has(.solo-hero) {--kv-header:76px}
+ #telecenter .ny-site .ny-header {height:76px;flex-wrap:wrap;align-content:center;gap:0}
+ #telecenter .ny-site .ny-header nav {flex-basis:100%;justify-content:space-between;gap:4px}
 }
 #telecenter .ny-header nav {align-items:center;gap:clamp(12px,2vw,32px)}
 #telecenter .ny-header nav a {display:inline-flex;align-items:center;min-height:var(--ui-control);font:650 .9375rem/1.2 var(--ui-font)}
