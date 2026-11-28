@@ -173,7 +173,7 @@
 }
 #telecenter #ticket-count .ticket-count {
  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:2px;
- width:min(100%,36rem);margin-inline:auto;padding:0;
+ width:min(100%,48rem);margin-inline:auto;padding:0;
 }
 #telecenter #ticket-count .registration-counter {width:100%;height:auto;min-height:0;aspect-ratio:2.72;margin:0;container-type:inline-size}
 #telecenter #ticket-count .ticket-score-preview {
@@ -256,7 +256,7 @@
  #telecenter .ny-site #tickets {
   grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "print";gap:16px;
  }
- #telecenter #ticket-count .ticket-count {width:min(100%,30rem)}
+ #telecenter .ny-site #ticket-count {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
  #telecenter #tickets .ticket-actions {margin-top:12px}
  #telecenter .ny-site .ny-footer {grid-template-columns:auto minmax(0,1fr);gap:16px}
  #telecenter .ny-footer .footer-contacts {grid-column:1/-1}
@@ -306,6 +306,7 @@
 #telecenter .ny-site :is(h1,h2) {
  font-family:var(--iv-display);font-weight:900;font-style:italic;line-height:1.06;letter-spacing:-.025em;
 }
+#telecenter .ny-site :is(#home #kv-title,:is(#tickets,#radio,#promo,#games,#orders,#winners) h2) {text-transform:uppercase}
 #telecenter .ny-site .set-copy {container-type:inline-size}
 #telecenter #home #kv-title,#telecenter .ny-site .set-copy>h1 {font-size:clamp(25px,12.5cqi,105px);line-height:1.02}
 #telecenter #home .hero-title-wave {white-space:nowrap}

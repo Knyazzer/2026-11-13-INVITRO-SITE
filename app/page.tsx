@@ -108,7 +108,7 @@ return <div className={'ny-site '+(!scene.blocks.hero?'without-hero':'')} data-b
 <SnowLayer/><main>{scene.blocks.hero&&<CinemaHero ticketsVisible={scene.blocks.tickets} allowFullMotion={ballMotion} title={scene.title} intro={scene.intro} mode={mode} onTicket={()=>mode==='before'?setPanel('account'):document.getElementById('promo')?.scrollIntoView({behavior:'smooth'})}/>}
 {scene.blocks.tickets&&<section className="ny-section ny-ticket-section" id="tickets" aria-labelledby="ticket-title">
   <div className="ticket-info">
-    <h2 id="ticket-title">ваш билет</h2>
+    <h2 id="ticket-title">ВАШ БИЛЕТ</h2>
     {scene.ticketText&&<p style={{whiteSpace:'pre-line'}}>{scene.ticketText}</p>}
     <div className="ticket-actions">
       <button data-ui-action="accent" className={'ny-button'+(!profile?' ticket-cta':'')} onClick={()=>setPanel('account')}>{profile?'Открыть мой билет':'Получить билет'} <Ticket size={18}/></button>
@@ -121,7 +121,7 @@ return <div className={'ny-site '+(!scene.blocks.hero?'without-hero':'')} data-b
   </figure>
 </section>}
 {scene.blocks.radio&&mode!=='live'&&<div className="receiver-rail"><section className="ny-section ny-radio" id="radio" aria-labelledby="radio-section-title">
- <div className="ny-section-heading"><h2 id="radio-section-title">{/^ИНВИТРО\s*FM$/i.test(scene.radioTitle.trim())?'Новогоднее радио':scene.radioTitle}</h2><p>{scene.radioText}</p></div>
+ <div className="ny-section-heading"><h2 id="radio-section-title">{/^ИНВИТРО\s*FM$/i.test(scene.radioTitle.trim())?'НОВОГОДНЕЕ РАДИО':scene.radioTitle}</h2><p>{scene.radioText}</p></div>
  <div className="ny-radio-object"><RadioDial playing={playing}/>
   <div className="receiver-controls" role="group" aria-label="Управление ИНВИТРО FM">
    <button data-ui-action="solid" type="button" className="receiver-play" title={playing?'Остановить радио':'Включить радио'} onClick={toggleRadio} aria-pressed={playing}>{playing?<Square/>:<Play/>}<span>{radioConnecting?'Настройка':playing?'Стоп':radioBlocked?'Включить звук':'Слушать'}</span></button>
