@@ -32,7 +32,8 @@ export async function POST(req:Request){
    if((e as {status?:number}).status!==401)throw e;
    guest=true;
    const raw=req.headers.get('cookie')?.match(/(?:^|; )invitro_game=([a-f0-9-]{72})/)?.[1]||token();
-   user='guest:'+await hash(raw);
+   const practiceSession=typeof b.practiceSession==='string'&&/^[a-f0-9-]{36}$/.test(b.practiceSession)?b.practiceSession:'';
+   user='guest:'+await hash(practiceSession?raw+':'+practiceSession:raw);
    headers['Set-Cookie']=`invitro_game=${raw}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`;
   }
   if(b.action==='start'){

@@ -71,18 +71,22 @@ try{
   assert.equal(response.status,200);
   return {data:await response.json(),cookie:response.headers.get('set-cookie').split(';')[0]};
  }
- const guestPractice=await practice({action:'start',game:'pelsh'});
- const practiceStart={action:'start',game:'pelsh'};
+ const practiceSession=crypto.randomUUID();
+ const practiceStart={action:'start',game:'pelsh',practiceSession};
+ const guestPractice=await practice(practiceStart);
  const practiceRound=guestPractice.data.round;
  assert.equal(practiceRound.guest,true);
  assert.equal((await practice(practiceStart,guestPractice.cookie)).data.round.id,practiceRound.id,'Guest cannot skip to a different question');
  const practiceChoice=practiceRound.choices.find(c=>c.title===playable.pelsh[0].title);
- const guestSolved=await practice({action:'answer',roundId:practiceRound.id,answer:practiceChoice.id},guestPractice.cookie);
+ const guestSolved=await practice({action:'answer',roundId:practiceRound.id,answer:practiceChoice.id,practiceSession},guestPractice.cookie);
  assert.equal(guestSolved.data.round.solved,true);
  assert.equal(guestSolved.data.profile,undefined);
  const resumedPractice=await practice(practiceStart,guestPractice.cookie);
  assert.equal(resumedPractice.data.round.id,practiceRound.id);
- assert.equal(resumedPractice.data.round.finished,true,'Guest can only reopen the completed trial');
+ assert.equal(resumedPractice.data.round.finished,true,'Guest can only reopen the completed trial on the same page');
+ const refreshedPractice=await practice({...practiceStart,practiceSession:crypto.randomUUID()},guestPractice.cookie);
+ assert.notEqual(refreshedPractice.data.round.id,practiceRound.id);
+ assert.equal(refreshedPractice.data.round.finished,false,'A fresh page can replay the trial with the same browser cookie');
  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM game_completions WHERE user LIKE 'guest:%'").get().n,0);
  assert.equal(playable.pelsh.length,10);
  for(const [i,q] of playable.pelsh.entries()){
