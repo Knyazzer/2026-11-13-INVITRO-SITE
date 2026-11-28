@@ -34,7 +34,7 @@ export function createFashionPavilion(scene,{soft=false,textures=[]}={}){
  label(['ТЕЛЕЦЕНТР INVITRO'],0,8.85,-34.35,24,1.0,{bg:C.navy,size:84});label(['НОВЫЙ СЕЗОН 2026'],0,7.25,-34.3,13,1.2,{bg:C.navy,color:C.ice,size:104});
  for(const x of [-13.5,13.5])for(let i=0;i<11;i++){box(x+i*.04,4.5,-34.9+i*.3,.05,8.4,.06,glow(i%3?C.teal:C.blue));}
  const strip=[C.white,C.ice,C.blue,C.teal,C.navy,C.orange];strip.forEach((c,i)=>box(-12.1+i*4.85,.52,-25.55,4.8,.06,.3,glow(c)));
- label(['ВЫ В ЭФИРЕ'],0,.35,-5.70,3.6,.42,{bg:C.teal,size:108});
+ label(['вы в эфире'],0,.35,-5.70,3.6,.42,{bg:C.teal,size:108});
  // Audience banks face the runway, with a clear photographers' pit in front.
  for(const side of [-1,1])for(let row=0;row<3;row++)for(let i=0;i<10;i++){
   const seat=group(),x=side*(4.7+row*1.55),z=-7.8-i*2.1;seat.position.set(x,row*.24,z);seat.rotation.y=-side*Math.PI/2;

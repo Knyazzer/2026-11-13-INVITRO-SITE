@@ -96,7 +96,7 @@ export function createWorld(host,cb){
  // Studio 03 and dressing room extend the corridor with full physical doorways.
  for(const side of [-1,1]){box(side*10.5,-.09,-9,13,.18,8,mat(C.floor,.1,.3));box(side*10.5,4.48,-9,13,.12,8,C.dark);if(side>0)wall(side*17,-9,.2,8);wall(side*10.5,-13,13,.2);const g=group(side*4,0,-9,side<0?Math.PI/2:-Math.PI/2);for(const x of [-1.2,1.2])box(x,1.5,0,.1,3,.2,C.teal,g);box(0,3,0,2.5,.1,.2,C.teal,g);panel([side<0?'03 / МОДНЫЙ ПРИГОВОР':'04 / ГРИМЁРКА И СТИЛИСТ'],0,3.45,.04,4.1,.6,{parent:g});target('door-'+side,side<0?'На показ нового мерча':'В гримёрку',side*3.7,1.7,-9,{room:side<0?'fashion':'dressing'});light(side*10,3.8,-9,45)}
  // Foyer opens into the full fashion sound stage to the west.
- panel(['НОВЫЙ СЕЗОН 2026','← ВАШЕ МЕСТО В ПЕРВОМ РЯДУ'], -10.5,2.7,-12.8,8,1.8,{bg:C.teal});
+ panel(['НОВЫЙ СЕЗОН 2026','← ваше место в первом ряду'], -10.5,2.7,-12.8,8,1.8,{bg:C.teal});
  cameraRig(-6.3,-6.2,-.8);caseBox(-15.6,-6.3);
  const fashionModels=[];
  function avatar(x,z,{coat=C.teal,hair=C.dark,style='host',name='',ry=0,scale=1}={}){
@@ -118,7 +118,7 @@ export function createWorld(host,cb){
  const portrait=new T.TextureLoader().load('/media/host.jpg',()=>{portrait.colorSpace=T.SRGBColorSpace});textures.push(portrait);const photo=new T.Mesh(new T.PlaneGeometry(3.9,2.2),new T.MeshBasicMaterial({map:portrait}));photo.position.set(-6.6,2.2,-34.05);world.add(photo);
  target('fashion','Занять место в первом ряду',-15.7,1.7,-9,{room:'fashion'});
  // Dressing room: illuminated mirrors, chairs, styling tools, garment rails and accessories.
- panel(['ГРИМЁРКА / СТИЛИСТ','ГОТОВИМСЯ К ВАШЕМУ ВЫХОДУ'],10.5,3.6,-12.82,9,.65,{bg:C.white,color:C.teal});
+ panel(['ГРИМЁРКА / СТИЛИСТ','Готовимся к вашему выходу'],10.5,3.6,-12.82,9,.65,{bg:C.white,color:C.teal});
  for(const x of [7.5,11,14.5]){box(x,.94,-11.7,2.6,.13,.8,C.white,world,.05);for(const s of [-1,1])box(x+s*1,.45,-11.7,.045,.9,.7,C.metal);box(x,2.08,-12.65,2.3,1.75,.12,C.teal,world,.07);box(x,2.08,-12.56,2.08,1.55,.035,mat('#b7dfe7',.9,.09),world,.04);for(let j=0;j<6;j++)for(const side of [-1,1])sphere(x+side*1.08,1.39+j*.28,-12.5,.045,mat(C.white,0,.2,2));cyl(x,.43,-10.6,.35,.75,C.teal);box(x,.8,-10.6,.7,.12,.7,C.teal,world,.1);box(x,1.13,-10.27,.7,.56,.12,C.teal,world,.08);for(let j=0;j<7;j++)cyl(x-.8+j*.13,1.08,-11.7,.035,.15,j%2?C.teal:C.orange);box(x+.6,1.05,-11.7,.4,.08,.28,C.dark,world,.03)}
  const rail=group(8,0,-6.3);for(const x of [-1.5,1.5]){rod([x,0,0],[x,2.2,0],.035,C.metal,rail);box(x,.07,0,.12,.1,.9,C.teal,rail)}rod([-1.5,2.2,0],[1.5,2.2,0],.035,C.metal,rail);
  for(let i=0;i<7;i++){const x=-1.2+i*.4;rod([x,2.18,0],[x-.2,1.91,0],.012,C.metal,rail);rod([x-.2,1.91,0],[x+.2,1.91,0],.012,C.metal,rail);rod([x+.2,1.91,0],[x,2.18,0],.012,C.metal,rail);box(x,1.55,0,.38,.63,.07,[C.blue,C.white,C.teal][i%3],rail,.04)}
@@ -142,7 +142,7 @@ export function createWorld(host,cb){
  for(let i=0;i<35;i++)box(-15.65+i*.3,2.1,14.18,.12,3.8,.14,i%3?C.teal:C.blue);
  panel(['СТОЛ ЗАКАЗОВ',{text:'INVITRO',bold:true},'НОВОГОДНЯЯ РАДИОВОЛНА'],-10.5,3.25,14.4,6.3,1.5,{bg:C.dark});
  const desk=group(-10.5,0,17.4);box(0,1.03,0,6.9,.18,1.7,C.white,desk,.16);box(0,.5,0,6.5,1,.95,C.teal,desk,.09);
- for(let i=0;i<25;i++)box(-3.08+i*.255,.56,.5,.07,.82,.075,C.blue,desk);panel(['НА ВАШЕЙ ВОЛНЕ'],0,.62,.615,3.5,.45,{parent:desk});
+ for(let i=0;i<25;i++)box(-3.08+i*.255,.56,.5,.07,.82,.075,C.blue,desk);panel(['На вашей волне'],0,.62,.615,3.5,.45,{parent:desk});
  box(0,1.19,0,2.65,.13,1.22,C.dark,desk,.08);
  for(let i=0;i<10;i++){const x=-1.12+i*.25;box(x,1.268,.05,.025,.018,.54,C.metal,desk);box(x,1.3,.18-(i%4)*.12,.12,.055,.11,i%3?C.white:C.orange,desk,.018);for(let j=0;j<3;j++)cyl(x,1.285,-.24-j*.12,.038,.05,j%2?C.blue:C.white,desk);box(x,1.275,.46,.105,.016,.07,mat(C.ice,0,.2,1.4),desk)}
  for(const x of [-2.35,2.35]){box(x,1.2,0,1.4,.16,1.05,C.dark,desk,.04);const disc=cyl(x,1.31,0,.45,.035,C.dark,desk);cyl(x,1.335,0,.15,.025,C.orange,desk);rod([x+.58,1.32,-.36],[x+.2,1.35,.16],.025,C.metal,desk);box(x+.19,1.34,.17,.10,.065,.12,C.white,desk,.02)}
