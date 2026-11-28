@@ -25,6 +25,7 @@ for(const [source,target] of Object.entries(entries)){
  js=js.replace(/from (['"])([^'"]+)\1/g,(match,quote,id)=>{
   if(id==='cloudflare:workers')return "from './env.mjs'";
   if(id==='virtual:invitro-typography')return "from './font.mjs'";
+  if(id.endsWith('brand-invitro-ru.svg?inline'))return "from './brand-wordmark.mjs'";
   if(id.endsWith('?inline'))return "from './image.mjs'";
   const local=id.startsWith('@/')?id.slice(2):path.posix.join(path.posix.dirname(source),id);
   return entries[local]?"from './"+entries[local]+".mjs'":match;
@@ -33,6 +34,8 @@ for(const [source,target] of Object.entries(entries)){
 }
 await fs.writeFile(path.join(dir,'env.mjs'),'export const env=globalThis.__testEnv;');
 await fs.writeFile(path.join(dir,'font.mjs'),"export const ticketFontCSS='';");
+const brandWordmark='data:image/svg+xml;base64,'+(await fs.readFile('lib/assets/brand-invitro-ru.svg')).toString('base64');
+await fs.writeFile(path.join(dir,'brand-wordmark.mjs'),`export default ${JSON.stringify(brandWordmark)};`);
 await fs.writeFile(path.join(dir,'image.mjs'),"export default 'data:image/jpeg;base64,';");
 const games=await import(path.join(dir,'games.mjs'));
 const {playable}=await import(path.join(dir,'bank.mjs'));
@@ -54,6 +57,9 @@ try{
  const verified=await call('verify',{email:'person@company.test',code:lastCode});assert.equal(verified.status,200);session=verified.cookie.split(';')[0];assert.match(verified.cookie,/HttpOnly; Secure; SameSite=Lax/);
  assert.equal((await call('verify',{email:'person@company.test',code:lastCode})).status,400,'OTP single-use');
  const p=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(p.status,200);assert.equal(p.value.tickets.length,1);assert.equal(p.value.number,'01000');
+ const download=await GET(new Request('https://test.invalid/api/participant?ticket='+p.value.tickets[0].id,{headers:{Cookie:session}}));
+ assert.equal(download.status,200);
+ assert.ok((await download.text()).includes(brandWordmark),'Standalone ticket embeds the Cyrillic brand vector');
  const again=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(again.value.tickets[0].id,1);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,1,'Retry must not burn ticket numbers');
  assert.equal((await call('reward')).status,400,'No unearned ticket');
  async function play(body,cookie=session){

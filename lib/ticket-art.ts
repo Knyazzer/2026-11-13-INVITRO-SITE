@@ -1,3 +1,5 @@
+import brandWordmark from './assets/brand-invitro-ru.svg?inline';
+
 type TicketPrint = {
   number: string;
   backdrop: string;
@@ -32,6 +34,9 @@ export function ticketArtwork({number, backdrop, name = '', earned = false, regi
   <defs>${embeddedFontCSS ? `<style>${embeddedFontCSS}</style>` : ''}<clipPath id="${xml(clipId)}"><path d="${silhouette}"/></clipPath></defs>
   <g clip-path="url(#${xml(clipId)})" font-family="'Code Next', sans-serif">
     <image width="1280" height="640" xlink:href="${xml(backdrop)}"/>
+    <!-- The source backdrop includes a Latin wordmark in this white area. -->
+    <rect x="624" y="324" width="152" height="36" fill="#fff"/>
+    <image x="626" y="329" width="142" height="21" xlink:href="${xml(brandWordmark)}"/>
     <text x="47" y="${personalized ? 376 : 403}" fill="${ink}" font-weight="700" font-size="28" letter-spacing="2">${earned ? 'БИЛЕТ ЗА АКТИВНОСТЬ' : 'ЛОТЕРЕЙНЫЙ БИЛЕТ'}</text>
     ${printedNumber}
     <path d="M824 13V627" fill="none" stroke="#abd2d9" stroke-width="1.8" stroke-dasharray="5 9"/>
