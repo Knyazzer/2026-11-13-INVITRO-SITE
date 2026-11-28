@@ -3,8 +3,8 @@ import "./globals.css";
 import {heroInputScript} from "@/lib/hero-input";
 
 export const metadata: Metadata = {
-  title: "Новогодний телецентр INVITRO",
-  description: "23 декабря в 12:00 МСК. Новогодний эфир, радио, игры и лотерея для сотрудников INVITRO.",
+  title: "Новогодний телецентр ИНВИТРО",
+  description: "23 декабря в 12:00 МСК. Новогодний эфир, радио, игры и лотерея для сотрудников ИНВИТРО.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

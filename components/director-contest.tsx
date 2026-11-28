@@ -71,7 +71,7 @@ export default function DirectorContest({profile}:{profile:Participant|null}) {
         <span className="director-contest__record"><i/> REC</span>
         <div className="director-contest__camera"><WorldObject asset="BROADCAST_CAMERA"/></div>
         <div className="director-contest__air"><WorldObject asset="LIVE_LIGHTBOX"/></div>
-        <span className="director-contest__take">АГЛОМЕРАЦИИ INVITRO · ДУБЛЬ 01</span>
+        <span className="director-contest__take">АГЛОМЕРАЦИИ ИНВИТРО · ДУБЛЬ 01</span>
       </div>
     </div>
     <div id="director-entry" className="director-entry" hidden={!expanded}>

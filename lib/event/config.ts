@@ -20,7 +20,7 @@ export function updateSceneCopy(config: EventConfig): EventConfig {
     if (current.ticketText === 'После регистрации билет уже участвует.\nНичего печатать и отмечать не нужно.') current.ticketText = defaults.ticketText;
     for (const field of ['title','intro','mediaTitle','mediaText','radioTitle','radioText','gamesTitle','ordersTitle','ordersText','ticketTitle','ticketText'] as const) {
       if (typeof current[field] !== 'string') continue;
-      current[field] = current[field].replace(
+      current[field] = current[field].replace(/\bINVITRO\b/gi, 'ИНВИТРО').replace(
         /(?<![\p{L}\p{N}_])(?:вы|вас|вам|вами|ваш(?:а|е|и|у|ей|ею|его|ему|ем|им|их|ими)?)(?![\p{L}\p{N}_])/giu,
         word => word.toLowerCase(),
       );
