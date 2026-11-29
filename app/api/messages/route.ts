@@ -1,4 +1,5 @@
 import {db,settings,hash,identity,sameOrigin,fail,responseError,account} from '@/lib/participant/server';
+import {listedAgglomeration} from '@/lib/participant/agglomerations';
 import {postcards} from '@/lib/broadcast/catalog';
 import {deliverPostcard} from '@/lib/broadcast/server';
 export const dynamic='force-dynamic';
@@ -9,8 +10,16 @@ export async function POST(req:Request){
   const f=await req.formData(),get=(key:string)=>String(f.get(key)||'').trim();
   const id=get('id'),kind=get('kind'),recipient=get('recipient'),email=get('email').toLowerCase(),body=get('body'),template=get('template'),track=get('track');
   let user:string|null=null;try{user=await identity(req)}catch(e){if((e as any).status!==401)throw e}
-  const owner=user?await account(user):null,name=owner?owner.name:get('name'),position=owner?(kind==='postcard'?owner.agglomeration:owner.position):get('position');
-  const agglomeration=kind==='greeting'?get('agglomeration'):'';
+  const owner=user?await account(user):null,name=owner?owner.name:get('name');
+  const greetingForm=kind==='greeting' && f.has('agglomerationChoice');
+  const position=greetingForm?(get('position')||owner?.position||''):(owner?(kind==='postcard'?owner.agglomeration:owner.position):get('position'));
+  let agglomeration = kind==='greeting'?get('agglomeration'):'';
+  if(greetingForm) {
+    const choice=get('agglomerationChoice');
+    agglomeration=choice==='other'?get('customAgglomeration'):listedAgglomeration(choice)||'';
+    if(!agglomeration)throw fail('Укажите название агломерации.');
+  }
+  if(agglomeration.length>120)throw fail('Название агломерации должно содержать до 120 символов.');
   if(!/^[a-f0-9-]{36}$/.test(id)||!['greeting','postcard'].includes(kind))throw fail('Обновите форму и попробуйте ещё раз.');
   if(name.length<2||name.length>120||position.length>120||recipient.length<2||recipient.length>150||body.length>2000||track.length>200)throw fail('Проверьте имя, получателя и длину сообщения.');
   if(kind==='greeting'&&f.has('agglomeration')&&(agglomeration.length<2||agglomeration.length>120))throw fail('Проверьте название агломерации.');

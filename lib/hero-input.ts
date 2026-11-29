@@ -9,7 +9,7 @@ export const heroInputScript = `(() => {
  let startY=null, startX=0, fromHero=false, previous=window.scrollY;
  const inHero = () => {
    if(location.pathname!=='/'||document.querySelector('[role="dialog"][data-state="open"]'))return false;
-   const hero=document.querySelector('.solo-hero');
+   const hero=document.querySelector('.opening-story')||document.querySelector('.solo-hero');
    return hero ? hero.getBoundingClientRect().bottom > innerHeight*.18 : !location.hash && scrollY<innerHeight*.8;
  };
  function request(){
