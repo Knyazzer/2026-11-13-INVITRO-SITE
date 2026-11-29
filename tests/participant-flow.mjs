@@ -16,7 +16,7 @@ const compile=(src)=>ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKi
 const entries = {
  'lib/event/studio-authorization':'studio-auth','lib/participant/server':'server','lib/participant/agglomerations':'regions','lib/participant/ticket-mail':'mail',
  'app/api/participant/route':'route','app/api/games/route':'games','lib/games/catalog':'bank',
- 'lib/games/words':'words','lib/games/melodies':'melodies','lib/broadcast/catalog':'catalog',
+ 'lib/games/types':'game-types','lib/games/words':'words','lib/games/melodies':'melodies','lib/broadcast/catalog':'catalog',
  'lib/broadcast/server':'broadcast-server','app/api/messages/route':'messages','app/api/studio/route':'studio',
  'lib/ticket-standalone':'ticket','lib/ticket-art':'art'
 };
@@ -38,6 +38,7 @@ const brandWordmark='data:image/svg+xml;base64,'+(await fs.readFile('lib/assets/
 await fs.writeFile(path.join(dir,'brand-wordmark.mjs'),`export default ${JSON.stringify(brandWordmark)};`);
 await fs.writeFile(path.join(dir,'image.mjs'),"export default 'data:image/jpeg;base64,';");
 const games=await import(path.join(dir,'games.mjs'));
+const {hasCompletedBothGames}=await import(path.join(dir,'game-types.mjs'));
 const {playable}=await import(path.join(dir,'bank.mjs'));
 const messagesRoute=await import(path.join(dir,'messages.mjs')),studioRoute=await import(path.join(dir,'studio.mjs'));
 const {POST,GET}=await import(path.join(dir,'route.mjs'));let session='',lastCode='',clock=Date.now();const actualNow=Date.now,actualFetch=globalThis.fetch;Date.now=()=>clock;globalThis.fetch=async(url,init)=>{assert.equal(url,'https://api.resend.com/emails');const code=JSON.parse(init.body).text.match(/код: (\d{6})/);if(code)lastCode=code[1];return new Response('{}',{status:200})};
@@ -99,6 +100,7 @@ try{
   assert.equal((await choose(q.distractors[0])).round.solved,false);
   const solved=await choose(q.title);
   assert.equal(solved.profile.gameProgress.pelsh.solved,i+1);
+  assert.equal(hasCompletedBothGames(solved.profile.gameProgress),false,'The cabinet should still direct the participant to the games');
   assert.equal(solved.profile.tickets.length,1,'Completing the music game alone does not award a ticket');
   assert.equal((await choose(q.title)).profile.tickets.length,1,'Retry cannot award a ticket before both games are complete');
   clock+=61000;
@@ -109,6 +111,7 @@ try{
   let result;
   for(const letter of new Set(q.answer))result=await play({action:'letter',letter,roundId:round.id});
   assert.equal(result.profile.gameProgress.yak.solved,i+1);
+  assert.equal(hasCompletedBothGames(result.profile.gameProgress),i===playable.yak.length-1);
   assert.equal(result.profile.tickets.length,i===playable.yak.length-1?2:1,'Only completing both games awards the second ticket');
   clock+=61000;
  }

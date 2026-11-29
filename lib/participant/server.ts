@@ -1,5 +1,6 @@
 import type {Participant} from './client';
 import {gameProgress,requiredIds} from '../games/catalog';
+import {hasCompletedBothGames} from '../games/types';
 import {env} from 'cloudflare:workers';
 import {studioAuthorization} from '@/lib/event/studio-authorization';
 export const settings=()=>env as unknown as {DB:D1Database,MEDIA:R2Bucket,RESEND_API_KEY?:string,MAIL_FROM?:string,EMPLOYEE_EMAIL_DOMAINS?:string,STUDIO_ACCESS_TOKEN?:string,STUDIO_LOGIN?:string,STUDIO_PASSWORD?:string};
@@ -39,7 +40,7 @@ export function responseError(e:unknown){const err=e as Error&{status?:number};c
 export async function accountWithReward(user:string) {
  const profile=await account(user);
  if (!profile.tickets.length || profile.tickets.some(t=>t.kind==='activity')) return profile;
- if (![profile.gameProgress.yak,profile.gameProgress.pelsh].every(p=>p.total>0 && p.solved===p.total)) return profile;
+ if (!hasCompletedBothGames(profile.gameProgress)) return profile;
  await db().batch([issue(user,'activity'),queueMail(user)]);
  return account(user);
 }
