@@ -1,6 +1,6 @@
 """Registration and number capacity use the real issuance statement."""
 import sqlite3
-from game_rewards_sql import issue, person, solve, root
+from game_rewards_sql import issue, person, solve, required, root
 
 db=sqlite3.connect(':memory:')
 for f in sorted((root/'drizzle').glob('*.sql')):
@@ -13,8 +13,9 @@ for n in range(8000):
     user=str(n)
     person(db,user)
     issue(db,user,'registration')
-    solve(db,user,'pelsh','m01')
-    solve(db,user,'pelsh','m02')
+    for game, questions in required.items():
+        for question in questions:
+            solve(db,user,game,question)
     issue(db,user)
 person(db,'overflow')
 issue(db,'overflow','registration')

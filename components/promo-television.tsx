@@ -45,7 +45,7 @@ export default function PromoTelevision({src,videoRef,sound,onSound}:{src:string
     else if(v.readyState>=1)v.currentTime=0}
   };
   const warmFilm=()=>{if(v&&state.current==='idle'&&v.preload!=='auto'){v.preload='auto';if(v.readyState<2)v.load()}};
-  window.addEventListener('telecenter:receiver-impact',warmFilm);
+  window.addEventListener('telecenter:first-swipe',warmFilm);
   const approach=()=>{
    if(state.current!=='idle')return;
    enter('testcard');
@@ -66,7 +66,7 @@ export default function PromoTelevision({src,videoRef,sound,onSound}:{src:string
   const observer=new IntersectionObserver(([entry])=>{visible.current=entry.isIntersecting;smart()});
   if(body.current)observer.observe(body.current);
   window.addEventListener('telecenter:journey-reset',reset);window.addEventListener('telecenter:tv-impact',hit);document.addEventListener('visibilitychange',smart);
-  return()=>{attempt.current++;cancelCues();observer.disconnect();window.removeEventListener('telecenter:tv-approach',approach);window.removeEventListener('telecenter:receiver-impact',warmFilm);window.removeEventListener('telecenter:journey-reset',reset);window.removeEventListener('telecenter:tv-impact',hit);document.removeEventListener('visibilitychange',smart)};
+  return()=>{attempt.current++;cancelCues();observer.disconnect();window.removeEventListener('telecenter:tv-approach',approach);window.removeEventListener('telecenter:first-swipe',warmFilm);window.removeEventListener('telecenter:journey-reset',reset);window.removeEventListener('telecenter:tv-impact',hit);document.removeEventListener('visibilitychange',smart)};
  },[initialSource,videoRef]);
  function metadata(){
   const v=videoRef.current;if(!v)return;

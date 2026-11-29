@@ -32,3 +32,10 @@
 .ny-counter .registration-counter{width:100%;height:280px;position:relative}.ny-counter .registration-counter canvas{width:100%;height:100%;display:block}.participant-account select{width:100%;padding:14px;border:1px solid #b5cbd0;border-radius:10px;background:white;color:#102e3a}.account-tickets .button{margin:8px 8px 8px 0}
 
 .ny-counter .registration-counter{margin-left:0;min-height:180px;aspect-ratio:auto}@media(max-width:600px){.ny-counter .registration-counter{height:210px}.account-tickets .button{display:inline-flex;max-width:100%}}
+
+/* Registration guidance and the mandatory corporate-password notice. */
+#telecenter .registration-intro ol{margin:10px 0;padding-left:22px;display:grid;gap:6px}
+#telecenter .registration-intro p{margin:0 0 10px;line-height:1.5}
+#telecenter .registration-security{padding:14px 16px;border:1px solid #f0b8b2;border-radius:12px;background:#fff4f3;font-size:14px;line-height:1.5}
+#telecenter .registration-security p{margin:0;color:#073c49;font-size:14px;line-height:1.5}
+#telecenter .registration-security p+p{margin-top:8px}
