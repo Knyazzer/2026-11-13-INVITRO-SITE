@@ -1,23 +1,21 @@
 /** Local effects only; the actual live programme always uses its own HTML audio player. */
 let context:AudioContext|null=null;
-export const radioTuningDuration=1100;
 const tune='/audio/radio-tuning.mp3',vinyl='/audio/vinyl-scratch.mp3';
 const buffers=new Map<string,AudioBuffer>(),pending=new Map<string,Promise<AudioBuffer|null>>();
-export function radioAudioContext(){
+function getContext(){
  const Ctor=window.AudioContext||(window as typeof window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
- if(!Ctor)return null;
- try{if(!context||context.state==='closed')context=new Ctor();return context;}catch{return null}
+ if(!Ctor)return null;if(!context||context.state==='closed')context=new Ctor();return context;
 }
 function load(url:string){
  if(buffers.has(url))return Promise.resolve(buffers.get(url)!);
  if(pending.has(url))return pending.get(url)!;
  const job=fetch(url).then(r=>{if(!r.ok)throw Error('FX unavailable');return r.arrayBuffer()})
-  .then(async bytes=>{const ctx=radioAudioContext();if(!ctx)return null;const buf=await ctx.decodeAudioData(bytes);buffers.set(url,buf);return buf;})
+  .then(async bytes=>{const ctx=getContext();if(!ctx)return null;const buf=await ctx.decodeAudioData(bytes);buffers.set(url,buf);return buf;})
   .catch(()=>null).finally(()=>pending.delete(url));
  pending.set(url,job);return job;
 }
 export async function prepareRadioAudio(){
- try{const ctx=radioAudioContext();if(!ctx)return false;
+ try{const ctx=getContext();if(!ctx)return false;
   // Start resume in the input event, not after fetching or decoding the sample.
   const resume=ctx.state==='running'?Promise.resolve():ctx.resume();
   const [,buf]=await Promise.all([resume,load(tune)]);return !!buf&&ctx.state==='running';
@@ -31,7 +29,7 @@ export function installRadioAudioUnlock(){
 }
 function sample(url:string,volume:number,onLevel?:(value:number)=>void){
  let source:AudioBufferSourceNode|null=null,gain:GainNode|null=null,meter:AnalyserNode|null=null,rf=0,cancelled=false;
- const ctx=radioAudioContext();if(!ctx||ctx.state!=='running')return()=>{};
+ const ctx=getContext();if(!ctx||ctx.state!=='running')return()=>{};
  const release=()=>{cancelAnimationFrame(rf);source?.disconnect();gain?.disconnect();meter?.disconnect();};
  const start=(b:AudioBuffer|null)=>{
   if(!b||cancelled||ctx.state!=='running')return;

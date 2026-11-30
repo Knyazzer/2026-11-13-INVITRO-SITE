@@ -19,12 +19,12 @@ main{position:relative;min-height:0;flex:1;overflow:hidden}
 #stage{position:relative;min-width:0;min-height:0;box-shadow:0 5px 20px #214e5e22}
 iframe{position:absolute;inset:0;transform-origin:top left;background:#e5f4f7;border:0}
 @media(max-width:580px){header{gap:4px;padding:5px}button,select{min-height:36px;font-size:13px;padding:6px 9px}#viewport{padding:2px}}
-</style><link rel="stylesheet" href="/brand-type/fonts.css"><link rel="stylesheet" href="/telecenter-ui.css?v=109">
+</style><link rel="stylesheet" href="/brand-type/fonts.css"><link rel="stylesheet" href="/telecenter-ui.css?v=98">
 </head>
 <body class="format-review">
 <header>
  <nav aria-label="Формат экрана"><button data-ui-action="secondary" type="button" data-view="phone">Телефон</button><button data-ui-action="secondary" type="button" data-view="tablet">Планшет</button><button data-ui-action="secondary" type="button" data-view="desktop">Десктоп</button></nav>
- <div class="actions"><select data-ui-action="secondary" aria-label="Перейти к сцене" id="scene"><option value="home">Первый экран</option><option value="promo">Телевизор</option><option value="tickets">Билеты</option><option value="radio">Радио</option><option value="orders">Стол заказов</option><option value="games">Зимние игры</option><option value="contacts">Контакты</option></select><button data-ui-action="secondary" type="button" id="play">Повторить полёт</button></div>
+ <div class="actions"><select data-ui-action="secondary" aria-label="Перейти к сцене" id="scene"><option value="home">Первый экран</option><option value="radio">Радио</option><option value="promo">Телевизор</option><option value="orders">Стол заказов</option><option value="games">Зимние игры</option><option value="tickets">Билеты</option><option value="contacts">Контакты</option></select><button data-ui-action="secondary" type="button" id="play">Повторить полёт</button></div>
 </header>
 <main><div id="viewport"><div id="stage"><iframe id="site" title="Телецентр ИНВИТРО в выбранном формате" allow="autoplay; fullscreen" src="/"></iframe></div></div></main>
 <script>
@@ -58,8 +58,10 @@ document.querySelector('#play').onclick=()=>{
  scenes.value='home';showScene();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(run!==replay)return;
-  win.dispatchEvent(new Event('telecenter:first-swipe'));
-  win.scrollTo({top:48,behavior:'smooth'});
+  const radio=doc.querySelector('.receiver-contact-point'),tube=doc.querySelector('.promo-tv-screen'),dock=doc.querySelector('.ny-dock');
+  const screen=tube.getBoundingClientRect(),foot=dock?.getBoundingClientRect().top??win.innerHeight;
+  const stop=Math.max(radio.getBoundingClientRect().top-win.innerHeight*.34,screen.bottom-foot+56);
+  win.scrollTo({top:win.scrollY+stop,behavior:win.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
  }));
 };
 new ResizeObserver(fit).observe(viewport);frame.addEventListener('load',showScene);fit();

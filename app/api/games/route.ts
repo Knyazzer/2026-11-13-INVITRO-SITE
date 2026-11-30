@@ -1,40 +1,12 @@
 import {db,identity,hash,token,fail,sameOrigin,accountWithReward,issue,queueMail,responseError} from '@/lib/participant/server';
 import {deliverUserTickets} from '@/lib/participant/ticket-mail';
-import {gameProgress,playable,requiredIds} from '@/lib/games/catalog';
+import {playable,requiredIds} from '@/lib/games/catalog';
 
 export const dynamic='force-dynamic';
 type Studio=keyof typeof playable;
 type Row={id:string,user:string,game:Studio,question:string,letters:string,attempts:number,solved:number,created:number,expires:number};
 const totals={yak:requiredIds.yak.length,pelsh:requiredIds.pelsh.length};
-const guestToken=(req:Request)=>req.headers.get('cookie')?.match(/(?:^|;\s*)invitro_game=([a-f0-9-]{72})(?:;|$)/)?.[1];
-
-async function progressFor(user:string) {
- const query=user.startsWith('guest:')
-  ? 'SELECT DISTINCT game,question FROM game_rounds WHERE user=? AND solved=1'
-  : 'SELECT game,question FROM game_completions WHERE user=?';
- const rows=await db().prepare(query).bind(user).all<{game:string,question:string}>();
- return gameProgress(rows.results);
-}
-
-export async function GET(req:Request) {
- try {
-  let user:string|undefined;
-  try {user=await identity(req)} catch(e) {
-   if((e as {status?:number}).status!==401)throw e;
-   const raw=guestToken(req);
-   if(raw)user='guest:'+await hash(raw);
-  }
-  const progress=user?await progressFor(user):gameProgress([]);
-  return Response.json({totals,progress},{headers:{'Cache-Control':'private, no-store'}});
- }catch(e){return responseError(e)}
-}
-
-function titleMatches(input:string,title:string) {
- const normalize=(value:string)=>value.normalize('NFKC').toLowerCase().replaceAll('ё','е')
-  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- const [song,artist]=title.split(' — ');
- return [song,title,...(artist?[artist+' '+song]:[])].some(s=>normalize(s)===normalize(input));
-}
+export function GET(){return Response.json({totals},{headers:{'Cache-Control':'no-cache'}})}
 
 function options(q:typeof playable.pelsh[number]) {
  return [q.title,...q.distractors].sort((a,b)=>a.localeCompare(b,'ru')).map((title,i)=>({id:'choice-'+i,title}));
@@ -45,7 +17,7 @@ function details(r:Row){
  const finished=!!r.solved||r.attempts>=6;
  return {id:r.id,game:r.game,letters:r.letters,attempts:r.attempts,solved:!!r.solved,finished,guest:r.user.startsWith('guest:'),
   ...('answer' in q ? {category:q.category,hint:q.hint,mask:[...q.answer].map(c=>finished||r.letters.includes(c)||!/[А-Я]/.test(c)?c:'•').join(''),answer:finished?q.answer:undefined}
-   : {category:'',hint:'Назовите мелодию',mask:'',audio:q.audio,
+   : {category:'',hint:'Назовите мелодию',mask:'',choices:options(q),audio:q.audio,
       cueNumber:playable.pelsh.indexOf(q)+1,
       clips:Array.from({length:7},(_,i)=>q.audio.replace(/7\.mp3$/, (i+1)+'.mp3')),answer:finished?q.title:undefined})};
 }
@@ -59,7 +31,7 @@ export async function POST(req:Request){
   try{user=await identity(req)}catch(e){
    if((e as {status?:number}).status!==401)throw e;
    guest=true;
-   const raw=guestToken(req)||token();
+   const raw=req.headers.get('cookie')?.match(/(?:^|; )invitro_game=([a-f0-9-]{72})/)?.[1]||token();
    const practiceSession=typeof b.practiceSession==='string'&&/^[a-f0-9-]{36}$/.test(b.practiceSession)?b.practiceSession:'';
    user='guest:'+await hash(practiceSession?raw+':'+practiceSession:raw);
    headers['Set-Cookie']=`invitro_game=${raw}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`;
@@ -81,8 +53,7 @@ export async function POST(req:Request){
       ORDER BY solved DESC,(attempts>=6) DESC,created,id LIMIT 1`)
      .bind(user,game,JSON.stringify(requiredIds[game])).first<Row>();
     if(!round)throw fail('Не удалось загрузить тренировочное задание.',503);
-    const progress=await progressFor(user);
-    return Response.json({round:{...details(round),played:round.solved?1:0},totals,progress},{headers});
+    return Response.json({round:{...details(round),played:round.solved?1:0},totals},{headers});
    }
    const history=await d.prepare(`SELECT question,MAX(solved) AS solved,MAX(created) AS last FROM (
      SELECT question,solved,created FROM game_rounds WHERE user=? AND game=?
@@ -96,16 +67,10 @@ export async function POST(req:Request){
    const question=(game==='pelsh'?pool[0]:pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length]).id;
    const r:Row={id:crypto.randomUUID(),user,game,question,letters:'',attempts:0,solved:0,created:now,expires:now+3600000};
    await d.prepare('INSERT INTO game_rounds(id,user,game,question,created,expires) VALUES(?,?,?,?,?,?)').bind(r.id,user,game,question,now,r.expires).run();
-   const progress=await progressFor(user);
-   return Response.json({round:{...details(r),played:progress[game].solved},totals,progress},{headers});
+   return Response.json({round:{...details(r),played:bank.length-pending.length},totals},{headers});
   }
   const r=await d.prepare('SELECT * FROM game_rounds WHERE id=? AND user=? AND (expires>? OR ?=1)').bind(String(b.roundId||''),user,now,guest?1:0).first<Row>();
   if(!r)throw fail('Раунд завершён. Начните следующий.',404);
-  if(b.action==='hint'){
-   const q=playable.pelsh.find(q=>q.id===r.question);
-   if(r.game!=='pelsh'||!q)throw fail('Подсказки доступны в музыкальном раунде.');
-   return Response.json({choices:options(q)},{headers});
-  }
   if(!r.solved&&r.attempts<6){
    let correct=false,wrong=0,letter='';
    if(b.action==='letter'&&r.game==='yak'){
@@ -119,15 +84,9 @@ export async function POST(req:Request){
    }else if(b.action==='answer'&&r.game==='pelsh'){
     const q=playable.pelsh.find(q=>q.id===r.question);
     if(!q)throw fail('Задания обновлены. Начните новый раунд.',409);
-    if(typeof b.title==='string'){
-     if(!b.title.trim()||b.title.length>200)throw fail('Введите название песни (до 200 символов).');
-     correct=titleMatches(b.title,q.title);
-    }else{
-     const choice=options(q).find(o=>o.id===b.answer);
-     if(!choice)throw fail('Введите название или откройте подсказки.');
-     correct=choice.title===q.title;
-    }
-    wrong=correct?0:1;
+    const choice=options(q).find(o=>o.id===b.answer);
+    if(!choice)throw fail('Обновите задание и выберите один из ответов.');
+    correct=choice.title===q.title;wrong=correct?0:1;
    }else throw fail('Недопустимое действие.');
    const updates=[d.prepare('UPDATE game_rounds SET letters=letters||?,attempts=attempts+?,solved=? WHERE id=? AND user=? AND solved=0 AND attempts=? AND letters=?')
     .bind(letter,wrong,correct?1:0,r.id,user,r.attempts,r.letters)];
@@ -140,7 +99,9 @@ export async function POST(req:Request){
   const updated=await d.prepare('SELECT * FROM game_rounds WHERE id=? AND user=?').bind(r.id,user).first<Row>();
   const profile=guest?undefined:await accountWithReward(user);
   if(profile?.tickets.some(t=>t.kind==='activity'))await deliverUserTickets(user);
-  const progress=profile?.gameProgress??await progressFor(user);
-  return Response.json({round:{...details(updated!),played:progress[r.game].solved},profile,progress,totals},{headers});
+  const played=profile?.gameProgress[r.game].solved ?? (await d.prepare(
+   'SELECT COUNT(DISTINCT question) AS n FROM game_rounds WHERE user=? AND game=? AND solved=1 AND question IN (SELECT value FROM json_each(?))'
+  ).bind(user,r.game,JSON.stringify(requiredIds[r.game])).first<{n:number}>())?.n ?? 0;
+  return Response.json({round:{...details(updated!),played},profile,totals},{headers});
  }catch(e){return responseError(e)}
 }
