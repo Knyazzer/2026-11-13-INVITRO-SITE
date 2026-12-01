@@ -165,6 +165,7 @@ try{
  assert.deepEqual((await search('drawn=07-999')).data.matches,[]);
  assert.equal((await search('drawn=00-428')).status,400);
  assert.equal((await search('ticket=07-428')).data.number,'07428','Exact lookup still returns one ticket');
+ assert.equal((await search('ticket=07-824')).status,404,'Exact lookup does not fall back to issued permutations');
  console.log('PASS: public text/voice, consent, idempotency, private files, postcard queue, escaped mail, delivery failures, editor dispatch and rate limit.');
  console.log('PASS: mail gate, domains, CSRF, OTP replay, sessions, profile, ticket idempotency, completion of both studios, two-ticket cap, private media, greetings, support and logout.');
 }finally{Date.now=actualNow;globalThis.fetch=actualFetch;sql.close();await fs.rm(dir,{recursive:true,force:true});delete globalThis.__testEnv}
