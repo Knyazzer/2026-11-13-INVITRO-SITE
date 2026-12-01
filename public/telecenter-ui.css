@@ -20,7 +20,7 @@
  --ui-line:#a9cbd1;
  --ui-paper:#fff;
  --ui-solid:#005965;
- --ui-orange:#b94709;
+ --ui-orange:#ff681d;
  --ui-shadow:0 2px 4px rgb(0 67 82 / .07);
  --ui-panel-shadow:0 5px 18px rgb(0 67 82 / .07);
  --ui-font:var(--iv-body);
@@ -41,7 +41,7 @@
 #telecenter [data-ui-action][aria-selected="true"] {
  --action-bg:var(--ui-solid);--action-ink:white;--action-line:var(--ui-solid);
 }
-#telecenter [data-ui-action="accent"] {--action-bg:var(--ui-orange);--action-ink:white;--action-line:var(--ui-orange)}
+#telecenter [data-ui-action="accent"] {--action-bg:var(--ui-orange);--action-ink:white;--action-line:#ed6119}
 #telecenter [data-ui-action="icon"],#telecenter [data-ui-action="key"] {width:var(--ui-control);padding:0;flex-shrink:0}
 #telecenter [data-ui-action="icon"] {font-size:1.375rem}
 #telecenter [data-ui-action="option"] {justify-content:space-between;text-align:start}
