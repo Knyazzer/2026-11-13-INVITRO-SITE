@@ -15,6 +15,7 @@ const compile=(src)=>ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKi
 // The real application modules run together; only platform bindings and bundled assets are local fixtures.
 const entries = {
  'lib/event/studio-authorization':'studio-auth','lib/participant/server':'server','lib/participant/agglomerations':'regions','lib/participant/ticket-mail':'mail',
+ 'app/api/control/route':'control','lib/event/server':'event-server','lib/event/config':'event-config','lib/event/drawn-ticket':'drawn-ticket',
  'app/api/participant/route':'route','app/api/games/route':'games','lib/games/catalog':'bank',
  'lib/games/types':'game-types','lib/games/words':'words','lib/games/melodies':'melodies','lib/broadcast/catalog':'catalog',
  'lib/broadcast/server':'broadcast-server','app/api/messages/route':'messages','app/api/studio/route':'studio',
@@ -142,6 +143,28 @@ try{
  bindings.STUDIO_ACCESS_TOKEN='test-editor';const studio=await studioRoute.GET(new Request('https://test.invalid/api/studio',{headers:{Authorization:'Bearer test-editor'}}));assert.equal(studio.status,200);const studioData=await studio.json();assert.equal(studioData.posts.length,5);assert.equal(studioData.posts.find(p=>p.id===guestId).agglomeration,'Беларусь','Editor sees the saved agglomeration after a retry');assert.ok(studioData.posts.every(p=>!('ip' in p)));
  const studioMedia=await studioRoute.GET(new Request('https://test.invalid/api/studio?media='+rec.media_id,{headers:{Authorization:'Bearer test-editor'}}));assert.equal(studioMedia.status,200);assert.equal(studioMedia.headers.get('Content-Type'),'audio/webm');assert.deepEqual(new Uint8Array(await studioMedia.arrayBuffer()),new Uint8Array([1,2,3,4]),'Editor can retrieve the private recording');
  globalThis.fetch=async()=>new Response('{}',{status:200});const retry=await studioRoute.POST(new Request('https://test.invalid/api/studio',{method:'POST',headers:{Authorization:'Bearer test-editor',Origin:'https://test.invalid','Content-Type':'application/json'},body:JSON.stringify({id:queued.value.id})}));assert.equal((await retry.json()).delivery,'sent','Editor can dispatch queued postcards');
+ const control=await import(path.join(dir,'control.mjs'));
+ const search=async(query,authorized=true)=>{
+  const response=await control.GET(new Request('https://test.invalid/api/control?'+query,
+   {headers:authorized?{Authorization:'Bearer test-editor'}:{}}));
+  return {status:response.status,data:await response.json()};
+ };
+ for(const [index,id] of [6023,6203,6221,6249,6429,7429,7001].entries()){
+  const user='draw-fixture-'+index;
+  sql.prepare('INSERT INTO participants(id,email,first,last,created) VALUES(?,?,?,?,?)').run(user,user+'@company.test','Тест','Розыгрыш',clock);
+  sql.prepare('INSERT INTO tickets(id,user,kind,created) VALUES(?,?,?,?)').run(id,user,'registration',clock);
+ }
+ assert.equal((await search('drawn=07-428',false)).status,401);
+ for(const input of ['07-428','07428','7-824']){
+  const result=await search('drawn='+input);
+  assert.equal(result.status,200);
+  assert.deepEqual(result.data.matches.map(row=>row.number),['07248','07428']);
+ }
+ assert.deepEqual((await search('drawn=07-022')).data.matches.map(row=>row.number),['07022','07202','07220']);
+ assert.deepEqual((await search('drawn=08-000')).data.matches.map(row=>row.number),['08000']);
+ assert.deepEqual((await search('drawn=07-999')).data.matches,[]);
+ assert.equal((await search('drawn=00-428')).status,400);
+ assert.equal((await search('ticket=07-428')).data.number,'07428','Exact lookup still returns one ticket');
  console.log('PASS: public text/voice, consent, idempotency, private files, postcard queue, escaped mail, delivery failures, editor dispatch and rate limit.');
  console.log('PASS: mail gate, domains, CSRF, OTP replay, sessions, profile, ticket idempotency, completion of both studios, two-ticket cap, private media, greetings, support and logout.');
 }finally{Date.now=actualNow;globalThis.fetch=actualFetch;sql.close();await fs.rm(dir,{recursive:true,force:true});delete globalThis.__testEnv}
