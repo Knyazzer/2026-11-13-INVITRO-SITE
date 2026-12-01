@@ -37,7 +37,7 @@
  transition:background-color .16s,border-color .16s,box-shadow .16s;
 }
 #telecenter [data-ui-action="solid"],
-#telecenter [data-ui-action][aria-pressed="true"]:not(.ball-switch),
+#telecenter [data-ui-action][aria-pressed="true"],
 #telecenter [data-ui-action][aria-selected="true"] {
  --action-bg:var(--ui-solid);--action-ink:white;--action-line:var(--ui-solid);
 }
@@ -181,7 +181,14 @@
 #telecenter .ny-site #orders {
  grid-template-areas:"deck heading" "deck request";row-gap:14px;align-content:center;
 }
-#telecenter .ny-site #orders[hidden] {display:none}
+#telecenter .orders-disclosure {display:grid;grid-template-rows:0fr;opacity:0}
+#telecenter .orders-disclosure[data-open="true"] {grid-template-rows:1fr;opacity:1}
+#telecenter .orders-clip {min-height:0;overflow:hidden}
+@media(prefers-reduced-motion:no-preference) {
+ #telecenter .orders-disclosure {
+  transition:grid-template-rows 440ms cubic-bezier(.22,1,.36,1),opacity 260ms ease;
+ }
+}
 #telecenter #orders-title {scroll-margin-top:16px}
 #telecenter #orders .kv-order-deck>video {width:100%;height:100%;display:block;object-fit:cover}
 #telecenter #orders .orders-heading {grid-area:heading;align-self:end;min-width:0}
@@ -211,14 +218,14 @@
 #telecenter #tickets .ticket-print figcaption {margin:0 0 7px;color:var(--ui-muted);font:650 .8125rem/1.25 var(--ui-font)}
 #telecenter .ny-site #ticket-count {padding-block:clamp(16px,2.5vw,36px)}
 @media(prefers-reduced-motion:no-preference) {
- #telecenter .ny-site[data-ball-motion="on"] .ticket-cta:not(:hover,:focus-visible,:active) {
+ #telecenter .ny-site .ticket-cta:not(:hover,:focus-visible,:active) {
   animation:ticket-cta-pulse 3s ease-out infinite;
  }
 }
 @keyframes ticket-cta-pulse {
- 0%, 100% {box-shadow:0 0 0 0 rgb(255 101 11 / 0)}
- 12% {box-shadow:0 0 0 2px rgb(255 101 11 / .42)}
- 45% {box-shadow:0 0 0 10px rgb(255 101 11 / 0)}
+ 0%, 100% {scale:1;box-shadow:0 0 0 0 rgb(255 101 11 / 0)}
+ 12% {scale:1.025;box-shadow:0 0 0 2px rgb(255 101 11 / .42)}
+ 45% {scale:1;box-shadow:0 0 0 10px rgb(255 101 11 / 0)}
 }
 #telecenter #ticket-count .ticket-count {
  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:2px;
@@ -282,7 +289,6 @@
 }
 #telecenter .ny-dock>[data-ui-action] {flex:0 0 auto;white-space:nowrap}
 #telecenter .ny-site .ny-dock-track {padding-inline:4px 8px}
-#telecenter .ny-dock .ball-switch[aria-pressed=true] {--action-line:#127789}
 #telecenter .format-review header {background:#edf7f8;border-color:var(--ui-line);gap:var(--ui-gap)}
 #telecenter .format-review :is(nav,.actions) {gap:4px}
 #telecenter .format-review select[data-ui-action] {appearance:auto}
