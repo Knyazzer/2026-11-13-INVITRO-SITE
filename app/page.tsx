@@ -119,7 +119,7 @@ return <div className={'ny-site '+(!scene.blocks.hero?'without-hero':'')} data-b
   </div>
   <figure className="ticket-print">
     {!profile?.number&&<figcaption>Пример билета</figcaption>}
-    <Ticket3D number={profile?.number||'07428'} name={profile?.number ? profile.name : ''}/>
+    <Ticket3D number={profile?.number||'12-746'} name={profile?.number ? profile.name : ''}/>
   </figure>
 </section>}
 {scene.blocks.radio&&mode!=='live'&&<div className="receiver-rail"><section className="ny-section ny-radio" id="radio" aria-labelledby="radio-section-title">

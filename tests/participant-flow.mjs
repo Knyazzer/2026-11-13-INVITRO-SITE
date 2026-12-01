@@ -46,7 +46,7 @@ const {POST,GET}=await import(path.join(dir,'route.mjs'));let session='',lastCod
 async function call(action,data={},cookie=session,origin='https://test.invalid'){const r=await POST(new Request('https://test.invalid/api/participant',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie,'cf-connecting-ip':'test'},body:JSON.stringify({action,...data})}));return{status:r.status,value:await r.json(),cookie:r.headers.get('set-cookie')}}
 try{
  assert.equal((await call('code',{email:'person@company.test'})).status,403,'Closed registration is explicit');
- sql.exec('INSERT INTO lottery_settings VALUES(1,1,13,0)');
+ sql.exec('INSERT INTO lottery_settings VALUES(1,1,11,0)');
  Object.assign(bindings,{RESEND_API_KEY:'test-only-transport',MAIL_FROM:'test@company.test',EMPLOYEE_EMAIL_DOMAINS:'company.test'});
  assert.equal((await call('code',{email:'person@outside.test'})).status,400,'Employee domain gate');
  assert.equal((await call('code',{email:'person@company.test'},'','https://evil.invalid')).status,403,'CSRF origin');
@@ -58,13 +58,13 @@ try{
  await call('code',{email:'person@company.test'});
  const verified=await call('verify',{email:'person@company.test',code:lastCode});assert.equal(verified.status,200);session=verified.cookie.split(';')[0];assert.match(verified.cookie,/HttpOnly; Secure; SameSite=Lax/);
  assert.equal((await call('verify',{email:'person@company.test',code:lastCode})).status,400,'OTP single-use');
- const p=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(p.status,200);assert.equal(p.value.tickets.length,1);assert.equal(p.value.number,'01000');
+ const p=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(p.status,200);assert.equal(p.value.tickets.length,1);assert.equal(p.value.number,'1-111');
  const download=await GET(new Request('https://test.invalid/api/participant?ticket='+p.value.tickets[0].id,{headers:{Cookie:session}}));
  assert.equal(download.status,200);
  const downloadedSvg=await download.text();
  assert.ok(downloadedSvg.includes(brandWordmark),'Standalone ticket embeds the Cyrillic brand vector');
- assert.match(downloadedSvg,/>01-000<\/text>/,'The printed number separates the group with a hyphen');
- const again=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(again.value.tickets[0].id,1);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,1,'Retry must not burn ticket numbers');
+ assert.match(downloadedSvg,/>1-111<\/text>/,'The printed number separates the group with a hyphen');
+ const again=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(again.value.tickets[0].id,112);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,112,'Retry must not burn ticket numbers');
  assert.equal((await call('reward')).status,400,'No unearned ticket');
  async function play(body,cookie=session){
   const response=await games.POST(new Request('https://test.invalid/api/games',{method:'POST',headers:{Origin:'https://test.invalid',Cookie:cookie},body:JSON.stringify(body)}));
@@ -118,7 +118,7 @@ try{
   assert.equal(result.profile.tickets.length,i===playable.yak.length-1?2:1,'Only completing both games awards the second ticket');
   clock+=61000;
  }
- const repeat=await call('reward');assert.equal(repeat.value.tickets.length,2);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,2,'Second ticket is idempotent');
+ const repeat=await call('reward');assert.equal(repeat.value.tickets.length,2);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,113,'Second ticket is idempotent');
  const form=new FormData();form.set('file',new File([new Uint8Array([137,80,78,71])],'photo.png',{type:'image/png'}));form.set('kind','photo');form.set('consent','true');const up=await POST(new Request('https://test.invalid/api/participant',{method:'POST',headers:{Origin:'https://test.invalid',Cookie:session},body:form}));assert.equal(up.status,200);const media=await up.json();assert.equal(objects.size,1);assert.equal((await GET(new Request('https://test.invalid/api/participant?media='+media.id,{headers:{Cookie:session}}))).status,200);assert.equal((await GET(new Request('https://test.invalid/api/participant?media='+media.id))).status,401,'Files are private');
  assert.equal((await call('message',{kind:'greeting',recipient:'Команда',body:'С Новым годом!',mediaId:media.id})).status,200);assert.equal((await call('deleteMedia',{id:media.id})).status,200);assert.equal(objects.size,0);
  assert.equal((await call('contact',{email:'reply@example.test',body:'Тест обращения',recipient:'Поддержка'},'')).status,200,'Support works before sign-in');
@@ -149,7 +149,7 @@ try{
    {headers:authorized?{Authorization:'Bearer test-editor'}:{}}));
   return {status:response.status,data:await response.json()};
  };
- for(const [index,id] of [6023,6203,6221,6249,6429,7429,7001].entries()){
+ for(const [index,id] of [6023,6203,6221,6249,6429,7429,7001,10112].entries()){
   const user='draw-fixture-'+index;
   sql.prepare('INSERT INTO participants(id,email,first,last,created) VALUES(?,?,?,?,?)').run(user,user+'@company.test','Тест','Розыгрыш',clock);
   sql.prepare('INSERT INTO tickets(id,user,kind,created) VALUES(?,?,?,?)').run(id,user,'registration',clock);
@@ -158,13 +158,15 @@ try{
  for(const input of ['07-428','07428','7-824']){
   const result=await search('drawn='+input);
   assert.equal(result.status,200);
-  assert.deepEqual(result.data.matches.map(row=>row.number),['07248','07428']);
+  assert.deepEqual(result.data.matches.map(row=>row.number),['7-248','7-428']);
  }
- assert.deepEqual((await search('drawn=07-022')).data.matches.map(row=>row.number),['07022','07202','07220']);
- assert.deepEqual((await search('drawn=08-000')).data.matches.map(row=>row.number),['08000']);
+ assert.deepEqual((await search('drawn=07-022')).data.matches.map(row=>row.number),['7-022','7-202','7-220']);
+ assert.deepEqual((await search('drawn=08-000')).data.matches.map(row=>row.number),['8-000']);
  assert.deepEqual((await search('drawn=07-999')).data.matches,[]);
  assert.equal((await search('drawn=00-428')).status,400);
- assert.equal((await search('ticket=07-428')).data.number,'07428','Exact lookup still returns one ticket');
+ assert.equal((await search('ticket=07-428')).data.number,'7-428','Exact lookup still returns one ticket');
+ assert.equal((await search('ticket=11-111')).data.number,'11-111');
+ assert.equal((await search('ticket=1-111')).data.number,'1-111');
  assert.equal((await search('ticket=07-824')).status,404,'Exact lookup does not fall back to issued permutations');
  console.log('PASS: public text/voice, consent, idempotency, private files, postcard queue, escaped mail, delivery failures, editor dispatch and rate limit.');
  console.log('PASS: mail gate, domains, CSRF, OTP replay, sessions, profile, ticket idempotency, completion of both studios, two-ticket cap, private media, greetings, support and logout.');

@@ -8,7 +8,7 @@ export async function verifiedWinners(c:EventConfig){const seen=new Set<number>(
 export async function lookup(id:number){const p=await db().prepare('SELECT t.id,t.kind,p.first,p.last,p.agglomeration FROM tickets t JOIN participants p ON p.id=t.user WHERE t.id=?').bind(id).first<any>();if(!p)throw fail('Такого билета нет в базе.',404);return{id:p.id,name:`${p.first} ${p.last}`,agglomeration:p.agglomeration,kind:p.kind}}
 export async function matchingTickets(value:string){
  const ids=drawnTicketIds(value);
- if(!ids.length)throw fail('Введите номер билета, например 07-428 или 07428.');
+ if(!ids.length)throw fail('Введите номер билета, например 1-111 или 11-111.');
  const {results}=await db().prepare(`SELECT t.id,t.kind,p.first,p.last,p.agglomeration
   FROM tickets t JOIN participants p ON p.id=t.user
   WHERE t.id IN (${ids.map(()=>'?').join(',')}) ORDER BY t.id`)
