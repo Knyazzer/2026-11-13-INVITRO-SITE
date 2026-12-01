@@ -217,7 +217,6 @@
 #telecenter #ticket-count .ticket-score-preview {
  position:absolute;inset:0;display:flex;justify-content:center;align-items:center;color:var(--ui-ink);
 }
-#telecenter #ticket-count .registration-counter.is-ready .ticket-score-preview {display:none}
 #telecenter #ticket-count .ticket-score-preview img {width:32%;height:auto;margin-right:-5.5%;position:relative;z-index:1;filter:drop-shadow(0 3px 1px #00556425)}
 #telecenter #ticket-count .ticket-score-panel {
  display:grid;justify-items:center;gap:1.15cqw;width:62%;box-sizing:border-box;padding:1.7cqw 2.45cqw;
