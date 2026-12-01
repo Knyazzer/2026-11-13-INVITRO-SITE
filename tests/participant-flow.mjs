@@ -60,7 +60,9 @@ try{
  const p=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(p.status,200);assert.equal(p.value.tickets.length,1);assert.equal(p.value.number,'01000');
  const download=await GET(new Request('https://test.invalid/api/participant?ticket='+p.value.tickets[0].id,{headers:{Cookie:session}}));
  assert.equal(download.status,200);
- assert.ok((await download.text()).includes(brandWordmark),'Standalone ticket embeds the Cyrillic brand vector');
+ const downloadedSvg=await download.text();
+ assert.ok(downloadedSvg.includes(brandWordmark),'Standalone ticket embeds the Cyrillic brand vector');
+ assert.match(downloadedSvg,/>01-000<\/text>/,'The printed number separates the group with a hyphen');
  const again=await call('profile',{first:'Тест',last:'Участник',agglomeration:'Юг',consent:true});assert.equal(again.value.tickets[0].id,1);assert.equal(sql.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').get('tickets').seq,1,'Retry must not burn ticket numbers');
  assert.equal((await call('reward')).status,400,'No unearned ticket');
  async function play(body,cookie=session){

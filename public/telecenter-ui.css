@@ -41,7 +41,7 @@
 #telecenter [data-ui-action][aria-selected="true"] {
  --action-bg:var(--ui-solid);--action-ink:white;--action-line:var(--ui-solid);
 }
-#telecenter [data-ui-action="accent"] {--action-bg:var(--ui-orange);--action-ink:#301607;--action-line:#ed6119}
+#telecenter [data-ui-action="accent"] {--action-bg:var(--ui-orange);--action-ink:white;--action-line:#ed6119}
 #telecenter [data-ui-action="icon"],#telecenter [data-ui-action="key"] {width:var(--ui-control);padding:0;flex-shrink:0}
 #telecenter [data-ui-action="icon"] {font-size:1.375rem}
 #telecenter [data-ui-action="option"] {justify-content:space-between;text-align:start}
@@ -51,6 +51,17 @@
  content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);margin-inline-start:4px;
 }
 #telecenter details[open]>[data-ui-action="disclosure"]::after {transform:translateY(2px) rotate(225deg)}
+@supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+ @media(prefers-reduced-motion:no-preference) {
+  #telecenter details::details-content {
+   interpolate-size:allow-keywords;
+   block-size:0;overflow:clip;opacity:0;
+   transition:block-size 320ms cubic-bezier(.22,1,.36,1),opacity 220ms ease,content-visibility 320ms allow-discrete;
+  }
+  #telecenter details[open]::details-content {block-size:auto;opacity:1}
+  #telecenter [data-ui-action="disclosure"]::after {transition:transform 320ms cubic-bezier(.22,1,.36,1)}
+ }
+}
 #telecenter [data-ui-action] svg,#telecenter :is(#radio,#promo) [data-ui-action] svg {
  width:var(--ui-icon);height:var(--ui-icon);flex-shrink:0;stroke-width:1.8;
 }
@@ -345,6 +356,10 @@
 #telecenter .ny-site :is(#home #kv-title,:is(#tickets,#radio,#promo,#games,#orders,#winners) h2) {text-transform:uppercase}
 #telecenter .ny-site .set-copy {container-type:inline-size}
 #telecenter #home #kv-title,#telecenter .ny-site .set-copy>h1 {font-size:clamp(25px,12.5cqi,105px);line-height:1.02}
+#telecenter .ny-site #home .set-copy {
+ display:flex;flex-direction:column;align-items:flex-start;gap:clamp(16px,2.1vw,30px);
+}
+#telecenter .ny-site #home .set-copy :is(h1,.set-intro) {margin:0}
 #telecenter #home .hero-title-wave {white-space:nowrap}
 @media(prefers-reduced-motion:no-preference) {
  #telecenter #home .hero-title-wave>span {
