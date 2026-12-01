@@ -46,7 +46,7 @@ const {POST,GET}=await import(path.join(dir,'route.mjs'));let session='',lastCod
 async function call(action,data={},cookie=session,origin='https://test.invalid'){const r=await POST(new Request('https://test.invalid/api/participant',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie,'cf-connecting-ip':'test'},body:JSON.stringify({action,...data})}));return{status:r.status,value:await r.json(),cookie:r.headers.get('set-cookie')}}
 try{
  assert.equal((await call('code',{email:'person@company.test'})).status,403,'Closed registration is explicit');
- sql.exec('INSERT INTO lottery_settings VALUES(1,1,11,0)');
+ sql.exec('INSERT INTO lottery_settings VALUES(1,1,13,0)');
  Object.assign(bindings,{RESEND_API_KEY:'test-only-transport',MAIL_FROM:'test@company.test',EMPLOYEE_EMAIL_DOMAINS:'company.test'});
  assert.equal((await call('code',{email:'person@outside.test'})).status,400,'Employee domain gate');
  assert.equal((await call('code',{email:'person@company.test'},'','https://evil.invalid')).status,403,'CSRF origin');

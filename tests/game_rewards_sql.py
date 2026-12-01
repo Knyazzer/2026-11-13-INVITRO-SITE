@@ -45,7 +45,7 @@ if __name__ == '__main__':
         for f in migrations[completion_migration:]:
             db.executescript(f.read_text())
         assert db.execute('SELECT COUNT(*) FROM game_completions').fetchone()[0] == 2
-        assert db.execute('SELECT groups FROM lottery_settings').fetchone()[0] == 11
+        assert db.execute('SELECT groups FROM lottery_settings').fetchone()[0] == 13
         assert db.execute("SELECT id FROM tickets WHERE user='legacy'").fetchone()[0] == 1
         for user in ('legacy', 'music', 'mixed', 'empty'):
             if user != 'legacy':

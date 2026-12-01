@@ -18,12 +18,12 @@ export async function identity(req:Request){const raw=req.headers.get('cookie')?
 export function sameOrigin(req:Request){if(req.headers.get('origin')!==new URL(req.url).origin)throw fail('Недопустимый источник запроса.',403)}
 export const ticketNumber=(id:number)=>`${Math.floor((id-1)/1000)+1}-${String((id-1)%1000).padStart(3,'0')}`;
 export async function account(user:string):Promise<Participant>{const d=db(),p=await d.prepare('SELECT id,email,first,last,position,agglomeration,seconds FROM participants WHERE id=?').bind(user).first<any>();if(!p)throw fail('Кабинет не найден.',404);const [t,a,m]=await Promise.all([d.prepare('SELECT id,kind,created FROM tickets WHERE user=? ORDER BY id').bind(user).all<any>(),d.prepare('SELECT game,question FROM game_completions WHERE user=?').bind(user).all<any>(),d.prepare('SELECT id,name,type,kind,size FROM media WHERE user=? ORDER BY created DESC').bind(user).all<any>()]);return{...p,name:[p.first,p.last].filter(Boolean).join(' '),number:t.results[0]?ticketNumber(t.results[0].id):'',tickets:t.results.map(v=>({...v,number:ticketNumber(v.id)})),gameProgress:gameProgress(a.results),media:m.results}}
-export async function lotteryConfig(){return await db().prepare('SELECT open,groups FROM lottery_settings WHERE id=1').first<{open:number,groups:number}>()||{open:0,groups:11}}
+export async function lotteryConfig(){return await db().prepare('SELECT open,groups FROM lottery_settings WHERE id=1').first<{open:number,groups:number}>()||{open:0,groups:13}}
 // Keep the existing ID-to-ticket mapping and skip suffixes containing zero.
 export const issue=(user:string,kind:'registration'|'activity')=>db().prepare(`WITH
  digits(d) AS (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9)),
  suffixes(n) AS (SELECT a.d*100+b.d*10+c.d+1 FROM digits a CROSS JOIN digits b CROSS JOIN digits c),
- config AS (SELECT COALESCE((SELECT groups FROM lottery_settings WHERE id=1),11) AS groups),
+ config AS (SELECT COALESCE((SELECT groups FROM lottery_settings WHERE id=1),13) AS groups),
  cursor AS (SELECT groups,COALESCE((SELECT MAX(id) FROM tickets WHERE id<=groups*1000),0) AS last FROM config),
  allocation AS (
   SELECT COALESCE(last/1000*1000+(SELECT MIN(n) FROM suffixes WHERE n>last%1000),
