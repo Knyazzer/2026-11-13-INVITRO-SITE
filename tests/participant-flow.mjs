@@ -15,6 +15,7 @@ const compile=(src)=>ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKi
 // The real application modules run together; only platform bindings and bundled assets are local fixtures.
 const entries = {
  'lib/event/studio-authorization':'studio-auth','lib/participant/server':'server','lib/participant/agglomerations':'regions','lib/participant/ticket-mail':'mail',
+ 'lib/mail/transport':'transport','app/api/admin/route':'admin',
  'app/api/control/route':'control','lib/event/server':'event-server','lib/event/config':'event-config','lib/event/drawn-ticket':'drawn-ticket',
  'app/api/participant/route':'route','app/api/games/route':'games','lib/games/catalog':'bank',
  'lib/games/types':'game-types','lib/games/words':'words','lib/games/melodies':'melodies','lib/broadcast/catalog':'catalog',
@@ -23,6 +24,7 @@ const entries = {
 };
 for(const [source,target] of Object.entries(entries)){
  let js=compile(await fs.readFile(source+'.ts','utf8'));
+ js=js.replace("import('nodemailer')", "import('./smtp.mjs')");
  js=js.replace(/from (['"])([^'"]+)\1/g,(match,quote,id)=>{
   if(id==='cloudflare:workers')return "from './env.mjs'";
   if(id==='virtual:invitro-typography')return "from './font.mjs'";
@@ -35,6 +37,9 @@ for(const [source,target] of Object.entries(entries)){
 }
 await fs.writeFile(path.join(dir,'env.mjs'),'export const env=globalThis.__testEnv;');
 await fs.writeFile(path.join(dir,'font.mjs'),"export const ticketFontCSS='';");
+await fs.writeFile(path.join(dir,'smtp.mjs'), `export default {createTransport(options) {
+ return {sendMail(message) {return globalThis.__testSmtp(options,message)}, close() {}};
+}};`);
 const brandWordmark='data:image/svg+xml;base64,'+(await fs.readFile('lib/assets/brand-invitro-ru.svg')).toString('base64');
 await fs.writeFile(path.join(dir,'brand-wordmark.mjs'),`export default ${JSON.stringify(brandWordmark)};`);
 await fs.writeFile(path.join(dir,'image.mjs'),"export default 'data:image/jpeg;base64,';");
@@ -168,6 +173,60 @@ try{
  assert.equal((await search('ticket=11-111')).data.number,'11-111');
  assert.equal((await search('ticket=1-111')).data.number,'1-111');
  assert.equal((await search('ticket=07-824')).status,404,'Exact lookup does not fall back to issued permutations');
+
+ const admin=await import(path.join(dir,'admin.mjs'));
+ const authHeaders={Authorization:'Bearer test-editor'};
+ const adminReady=async()=>(await (await admin.GET(new Request('https://test.invalid/api/admin',{headers:authHeaders}))).json()).mailReady;
+ globalThis.fetch=async (url,init)=>{
+  assert.equal(url,'https://api.resend.com/emails');
+  lastCode=JSON.parse(init.body).text.match(/код: (\d{6})/)[1];
+  return new Response('{}');
+ };
+ const legacyEmail='legacy-mail@company.test';
+ assert.equal((await call('code',{email:legacyEmail})).status,200);
+ const legacyCode=lastCode;
+ bindings.SMTP_USER='test-smtp-user';
+ assert.equal(await adminReady(),false,'Incomplete SMTP credentials must not select Resend');
+ bindings.SMTP_PASSWORD='test-smtp-password';
+ bindings.MAIL_OTP_SECRET='test-project-secret';
+ assert.equal(await adminReady(),true);
+ assert.equal((await call('verify',{email:legacyEmail,code:legacyCode})).status,200,'In-flight Resend codes survive the switch');
+ delete bindings.RESEND_API_KEY;
+ assert.equal(await adminReady(),true,'SMTP and a project OTP secret suffice for registration');
+ globalThis.fetch=async()=>{throw new Error('SMTP must not fall through to Resend')};
+ const smtpMessages=[];
+ let rejectSmtp=true;
+ globalThis.__testSmtp=async(options,message)=>{
+  assert.equal(options.host,'smtp.go2.unisender.ru');
+  assert.equal(options.port,587);
+  assert.equal(options.secure,false);
+  assert.equal(options.requireTLS,true);
+  assert.equal(options.tls.servername,options.host);
+  assert.equal(options.auth.pass,'test-smtp-password');
+  assert.equal(message.from,bindings.MAIL_FROM);
+  smtpMessages.push(message);
+  return rejectSmtp?{accepted:[],rejected:[message.to]}:{accepted:[message.to],rejected:[]};
+ };
+ const smtpEmail='smtp@company.test';
+ assert.equal((await call('code',{email:smtpEmail})).status,503,'SMTP rejection does not report successful sending');
+ rejectSmtp=false;
+ assert.equal((await call('code',{email:smtpEmail})).status,200,'Failed SMTP sends release the code for retry');
+ const {text:otpText}=smtpMessages.at(-1);
+ const smtpProfile=await call('verify',{email:smtpEmail,code:otpText.match(/код: (\d{6})/)[1]});
+ assert.equal(smtpProfile.status,200);
+ const smtpSession=smtpProfile.cookie.split(';')[0];
+ const smtpTicket=await call('profile',{first:'Тест',last:'Почта',agglomeration:'Юг',consent:true},smtpSession);
+ assert.equal(smtpTicket.value.tickets.length,1);
+ const ticketMessage=smtpMessages.at(-1);
+ assert.match(ticketMessage.messageId,/^<ticket-\d+-\d+@invitrotv\.ru>$/);
+ assert.equal(ticketMessage.attachments[0].encoding,'base64');
+ assert.match(Buffer.from(ticketMessage.attachments[0].content,'base64').toString('utf8'),/<svg/);
+ const studioWithSmtp=await studioRoute.GET(new Request('https://test.invalid/api/studio',{headers:authHeaders}));
+ assert.equal((await studioWithSmtp.json()).mailReady,true);
+ const smtpCard=await broadcast({kind:'postcard',template:'warm-radio',email:'colleague@company.test'},'https://test.invalid','smtp-test');
+ assert.equal(smtpCard.value.delivery,'sent');
+ assert.match(smtpMessages.at(-1).html,/УТРЕННЯЯ ПОЧТА/);
+ console.log('PASS: SMTP readiness, legacy OTP, accepted and rejected codes, SVG ticket and postcard.');
  console.log('PASS: public text/voice, consent, idempotency, private files, postcard queue, escaped mail, delivery failures, editor dispatch and rate limit.');
  console.log('PASS: mail gate, domains, CSRF, OTP replay, sessions, profile, ticket idempotency, completion of both studios, two-ticket cap, private media, greetings, support and logout.');
-}finally{Date.now=actualNow;globalThis.fetch=actualFetch;sql.close();await fs.rm(dir,{recursive:true,force:true});delete globalThis.__testEnv}
+}finally{Date.now=actualNow;globalThis.fetch=actualFetch;sql.close();await fs.rm(dir,{recursive:true,force:true});delete globalThis.__testEnv;delete globalThis.__testSmtp}

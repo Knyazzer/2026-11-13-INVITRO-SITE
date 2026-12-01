@@ -1,5 +1,6 @@
 import {AGGLOMERATIONS} from '@/lib/participant/agglomerations';
 import {ticketSVG,deliverTicket,deliverUserTickets} from '@/lib/participant/ticket-mail';
+import {mailConfigured,mailCodeSecret,sendMail} from '@/lib/mail/transport';
 import {settings,db,hash,token,fail,identity,sameOrigin,account,accountWithReward,issue,queueMail,lotteryConfig,responseError} from '@/lib/participant/server';
 export const dynamic='force-dynamic';
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,16 +19,28 @@ export async function POST(req:Request){try{sameOrigin(req);const d=db(),cfg=set
  if(action==='code'){
   const email=String(b.email||'').trim().toLowerCase();if(!emailPattern.test(email)||email.length>254)throw fail('Проверьте адрес электронной почты.');
   if(!(await lotteryConfig()).open&&!await d.prepare("SELECT 1 FROM participants p JOIN tickets t ON t.user=p.id WHERE p.email=? AND t.kind='registration'").bind(email).first())throw fail('Регистрация ещё не открыта. Следите за анонсом.',403);
-  if(!cfg.RESEND_API_KEY||!cfg.MAIL_FROM||!cfg.EMPLOYEE_EMAIL_DOMAINS)throw fail('Регистрация готовится к открытию: организаторы подключают отправку кодов на рабочую почту.',503);
+  const secret=mailCodeSecret(cfg);
+  if(!secret||!mailConfigured(cfg)||!cfg.EMPLOYEE_EMAIL_DOMAINS?.trim())throw fail('Регистрация готовится к открытию: организаторы подключают отправку кодов на рабочую почту.',503);
   if(!cfg.EMPLOYEE_EMAIL_DOMAINS.toLowerCase().split(',').map(s=>s.trim()).includes(email.split('@')[1]))throw fail('Укажите рабочую почту компании. Если домен не принимается, обратитесь в поддержку.');
   const ip=await hash(req.headers.get('cf-connecting-ip')||'unknown');const recent=await d.prepare('SELECT COUNT(*) AS n FROM codes WHERE ip=? AND created>?').bind(ip,now-3600000).first<{n:number}>();if((recent?.n||0)>=200)throw fail('Слишком много запросов с этой сети. Попробуйте позже.',429);
-  const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),digest=await hash(email+code+cfg.RESEND_API_KEY);
+  const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),digest=await hash(email+code+secret);
   const row=await d.prepare('INSERT INTO codes(email,hash,expires,created,attempts,ip) VALUES(?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET hash=excluded.hash,expires=excluded.expires,created=excluded.created,attempts=0,ip=excluded.ip WHERE codes.created<? RETURNING email').bind(email,digest,now+600000,now,ip,now-60000).first();if(!row)throw fail('Повторный код можно запросить через минуту.',429);
-  const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${cfg.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:cfg.MAIL_FROM,to:[email],subject:'Код входа в Телецентр ИНВИТРО',text:`ваш код: ${code}\nОн действует 10 минут. Никому не сообщайте код. Если вы не запрашивали вход, пропустите это письмо.`})});if(!sent.ok){await d.prepare('DELETE FROM codes WHERE email=? AND hash=?').bind(email,digest).run();throw fail('Не удалось отправить письмо. Попробуйте позже.',503)}return ok({sent:true});
+  try {
+   await sendMail(cfg,{to:email,subject:'Код входа в Телецентр ИНВИТРО',text:`ваш код: ${code}\nОн действует 10 минут. Никому не сообщайте код. Если вы не запрашивали вход, пропустите это письмо.`});
+  } catch {
+   await d.prepare('DELETE FROM codes WHERE email=? AND hash=?').bind(email,digest).run();
+   throw fail('Не удалось отправить письмо. Попробуйте позже.',503);
+  }
+  return ok({sent:true});
  }
  if(action==='verify'){
-  const email=String(b.email||'').trim().toLowerCase(),code=String(b.code||'');if(!/^\d{6}$/.test(code)||!emailPattern.test(email)||!cfg.RESEND_API_KEY)throw fail('Проверьте шестизначный код.');
-  await d.prepare('UPDATE codes SET attempts=attempts+1 WHERE email=?').bind(email).run();const valid=await d.prepare('DELETE FROM codes WHERE email=? AND hash=? AND expires>? AND attempts<=5 RETURNING email').bind(email,await hash(email+code+cfg.RESEND_API_KEY),now).first();if(!valid)throw fail('Код неверный или истёк. Запросите новый.');
+  const email=String(b.email||'').trim().toLowerCase(),code=String(b.code||''),secret=mailCodeSecret(cfg);
+  if(!/^\d{6}$/.test(code)||!emailPattern.test(email)||!secret)throw fail('Проверьте шестизначный код.');
+  const digest=await hash(email+code+secret);
+  const legacyDigest=cfg.RESEND_API_KEY&&cfg.RESEND_API_KEY!==secret?await hash(email+code+cfg.RESEND_API_KEY):digest;
+  await d.prepare('UPDATE codes SET attempts=attempts+1 WHERE email=?').bind(email).run();
+  const valid=await d.prepare('DELETE FROM codes WHERE email=? AND hash IN (?,?) AND expires>? AND attempts<=5 RETURNING email').bind(email,digest,legacyDigest,now).first();
+  if(!valid)throw fail('Код неверный или истёк. Запросите новый.');
   if(!(await lotteryConfig()).open&&!await d.prepare('SELECT id FROM participants WHERE email=?').bind(email).first())throw fail('Регистрация закрыта.',403);
   await d.prepare('INSERT OR IGNORE INTO participants(id,email,created) VALUES(?,?,?)').bind(crypto.randomUUID(),email,now).run();const user=(await d.prepare('SELECT id FROM participants WHERE email=?').bind(email).first<{id:string}>())!.id,t=token();await d.prepare('INSERT INTO sessions(hash,user,expires) VALUES(?,?,?)').bind(await hash(t),user,now+2592000000).run();return ok(await accountWithReward(user),{'Set-Cookie':cookie(t)});
  }

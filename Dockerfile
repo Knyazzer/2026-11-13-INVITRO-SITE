@@ -22,6 +22,9 @@ FROM ${NODE_IMAGE}
 
 WORKDIR /app
 ENV CI=true NODE_ENV=production SITES_RUNTIME_ROOT=/data/runtime
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY drizzle ./drizzle

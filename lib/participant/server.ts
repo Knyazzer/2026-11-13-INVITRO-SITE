@@ -3,7 +3,8 @@ import {gameProgress,requiredIds} from '../games/catalog';
 import {hasCompletedBothGames} from '../games/types';
 import {env} from 'cloudflare:workers';
 import {studioAuthorization} from '@/lib/event/studio-authorization';
-export const settings=()=>env as unknown as {DB:D1Database,MEDIA:R2Bucket,RESEND_API_KEY?:string,MAIL_FROM?:string,EMPLOYEE_EMAIL_DOMAINS?:string,STUDIO_ACCESS_TOKEN?:string,STUDIO_LOGIN?:string,STUDIO_PASSWORD?:string};
+import type {MailSettings} from '@/lib/mail/transport';
+export const settings=()=>env as unknown as MailSettings&{DB:D1Database,MEDIA:R2Bucket,STUDIO_ACCESS_TOKEN?:string,STUDIO_LOGIN?:string,STUDIO_PASSWORD?:string};
 export function hasStudioAccess(req:Request) {
   const {STUDIO_ACCESS_TOKEN,STUDIO_LOGIN,STUDIO_PASSWORD}=settings();
   const actual=req.headers.get('authorization');
